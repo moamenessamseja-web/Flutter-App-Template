@@ -5,23 +5,21 @@ Read the READY table, paste one task to a seat, merge the PR, and the next row a
 
 | ready | in progress | waiting | blocked | done |
 |---|---|---|---|---|
-| 0 | 1 | 1 | 0 | 0 |
+| 1 | 0 | 0 | 0 | 1 |
 
 ## READY - next task to run
 
-_No task is ready. Every remaining task waits on another one._
+| Task | Title | Tier | Seat | Lane | Depends on |
+|---|---|---|---|---|---|
+| T-02 | Run the first real card in a real app | A | sonnet-5.5 | .ops/** | T-01 |
 
 ## IN PROGRESS - a seat is on it (resume hint = where it stopped)
 
-| Task | Seat | CI | PR | Resume hint |
-|---|---|---|---|---|
-| T-01 | minimax-m3 | pending | 11 | - |
+_Nothing in progress._
 
 ## WAITING - dependencies not done
 
-| Task | Title | Note |
-|---|---|---|
-| T-02 | Run the first real card in a real app | waiting on T-01 |
+_None._
 
 ## BLOCKED
 
@@ -29,7 +27,9 @@ _None._
 
 ## DONE
 
-_Nothing done yet._
+| Task | Title | PR | CI | Evidence |
+|---|---|---|---|---|
+| T-01 | Ship the ops layer with every new app | 11 | green | PR #11 merged (905bb2a); Ops contract gate green; Build APK green (run 47287984704, APK ready 42M, analyze+tests ran); the ledger is published on the ops-ledger branch (run 47357484393) because the default branch is protected (GH006) |
 
 ## SEATS - failover chains
 

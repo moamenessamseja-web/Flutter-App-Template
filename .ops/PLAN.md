@@ -26,4 +26,5 @@ caller workflow is the expensive part and it is unchanged by this wave.
 |---|---|---|
 | The gateway holds the scripts and the reusable workflows; the app holds the state | one implementation, many apps, no duplication | yes |
 | The ledger is written by CI only | one writer, zero merge conflicts, no manual bookkeeping | yes |
-| The template pins the gateway branch until `v1.2.0` is tagged, then the tag | the repo convention pins a released gateway ref | no |
+| The template pins the released gateway tag (`v1.2.0`) | the repo convention pins a released gateway ref, never `main` | yes |
+| The ledger is published on the `ops-ledger` branch, not committed to `main` | the default branch is protected: a CI push to `main` is rejected with `GH006`; the cards stay the source of truth | yes |

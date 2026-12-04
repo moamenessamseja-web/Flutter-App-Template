@@ -48,3 +48,5 @@ no `Radio`; chips/segmented buttons/switch tiles without colour overrides.
 ## 6. Testing without a Flutter SDK
 Logic that imports no Flutter runs locally in seconds: `python3 <gateway>/.skills/engineer-in-charge/scripts/pure_dart_tests.py .`
 (downloads a plain Dart SDK once). Widgets and plugins are verified only by CI.
+
+<!-- probe: a file outside the lane of T-01 (ops gate negative test) -->

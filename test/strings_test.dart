@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:app_template/domain/language.dart';
 import 'package:app_template/ui/strings.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -19,5 +21,22 @@ void main() {
     expect(S.hello, equals('Hello'));
     AppLanguage.code = 'ar';
     expect(S.hello, equals('مرحبًا'));
+  });
+
+  test('getter keys and table keys cover each other', () {
+    final src = File('lib/ui/strings.dart').readAsStringSync();
+    final keys = RegExp(r"_t\('([^']+)'\)")
+        .allMatches(src)
+        .map((m) => m.group(1)!)
+        .toSet();
+    expect(keys, isNotEmpty);
+    for (final k in keys) {
+      expect(S.table.containsKey(k), isTrue,
+          reason: 'getter key missing from table: $k');
+    }
+    for (final k in S.table.keys) {
+      expect(keys.contains(k), isTrue,
+          reason: 'table key without a getter: $k');
+    }
   });
 }

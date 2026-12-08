@@ -36,7 +36,19 @@ schedule at an absolute moment; re-arm on every save / setting change / app star
 preference and OS permission are separate; a notification failure must never fail a saved action.
 
 ## 4. Language switch
-Strings table (this template). To switch live: the store sets `AppLanguage.code`, THEN notifies; `MaterialApp.locale` follows it.
+Strings table (this template). To switch live without inventing a state framework: one `ValueNotifier<String>` at the root.
+The store sets `AppLanguage.code` FIRST, then the notifier; the root rebuilds `MaterialApp.locale` from it:
+```dart
+// lib/ui/language_scope.dart (or next to the store)
+final language = ValueNotifier<String>(AppLanguage.code);
+// when the user picks a language: AppLanguage.code = v; language.value = v;  // set BEFORE notifying
+// root widget:
+ValueListenableBuilder<String>(
+  valueListenable: language,
+  builder: (_, code, __) => MaterialApp(locale: Locale(code), /* ... */ home: const Home()),
+)
+```
+Widgets keep reading `S.x` (non-const); only the root rebuilds. Do not add a second source of truth for the language.
 Numbers and dates stay Latin and are wrapped in left-to-right runs inside Arabic text. When adding the second language late, the
 removal of `const` from every widget that uses `S.x` can be automated (addadi LESSONS L8).
 

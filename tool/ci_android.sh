@@ -49,11 +49,11 @@ inject_notifications() {
   done
   test -f "$gradle" || { echo "missing android/app/build.gradle(.kts)"; exit 1; }
   cat > android/app/proguard-rules.pro <<'PRO'
-# flutter_local_notifications keeps scheduled-notification data through Gson reflection
+# flutter_local_notifications keeps scheduled-notification data through Gson reflection.
+# Keep only what reflection needs (TypeToken), not all of Gson: smaller APK, narrower surface.
 -keep class com.dexterous.** { *; }
 -keepattributes *Annotation*, Signature, InnerClasses, EnclosingMethod
 -keep class * extends com.google.gson.reflect.TypeToken
--keep class com.google.gson.** { *; }
 -keep class com.google.gson.reflect.TypeToken { *; }
 PRO
   if ! grep -q 'desugar_jdk_libs' "$gradle"; then

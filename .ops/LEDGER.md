@@ -5,13 +5,14 @@ Read the READY table, paste one task to a seat, merge the PR, and the next row a
 
 | ready | in progress | waiting | blocked | done |
 |---|---|---|---|---|
-| 1 | 0 | 0 | 0 | 1 |
+| 2 | 0 | 0 | 0 | 2 |
 
 ## READY - next task to run
 
 | Task | Title | Tier | Seat | Lane | Depends on |
 |---|---|---|---|---|---|
-| T-02 | Run the first real card in a real app | A | sonnet-5.5 | .ops/** | T-01 |
+| T-02 | تشغيل أول بطاقة حقيقية في تطبيق حقيقي | - | any | .ops/** | T-01 |
+| T-04 | ترقية ops.yml إلى وسم البوابة v1.3.0 | - | any | .github/workflows/ops.yml | T-03 |
 
 ## IN PROGRESS - a seat is on it (resume hint = where it stopped)
 
@@ -29,17 +30,11 @@ _None._
 
 | Task | Title | PR | CI | Evidence |
 |---|---|---|---|---|
-| T-01 | Ship the ops layer with every new app | 11 | green | PR #11 merged (905bb2a); Ops contract gate green; Build APK green (run 47287984704, APK ready 42M, analyze+tests ran); the ledger is published on the ops-ledger branch (run 47357484393) because the default branch is protected (GH006) |
+| T-01 | شحن طبقة ops مع كل تطبيق جديد | 11 | green | PR #11 merged (905bb2a); Ops contract gate green; Build APK green (run 47287984704, APK ready 42M, analyze+tests ran); ledger published on ops-ledger branch (run 47357484393), main protected (GH006) |
+| T-03 | تقوية القالب — سياسة اللغة، مقاعد مجهولة، أدوات مُختبَرة | 14 | green | CI green on 85a534f: Build APK 48091484179, Ops 48091484246, Script check 48091483532; Lockfile 48091477645 committed pubspec.lock (c2bc039); tool self-test 32/32 local; final head adds only the lock + this card update |
 
 ## SEATS - failover chains
 
 | Role | Chain (first seat first) | Notes |
 |---|---|---|
-| architect | gemini, deepseek, luna-6, grok | plans and writes cards as text; never executes and never pushes |
-| worker | sonnet-5.5, minimax-m3, qwen4max, dola | the default implementer; one card per session |
-| worker-ui | qwen4max, sonnet-5.5, dola, minimax-m3 | UI slices only |
-| worker-logic | minimax-m3, sonnet-5.5, qwen4max, grok | domain logic, data layer, state |
-| tester | dola, sonnet-5.5, accio, qwen4max | tests and evidence |
-| reviewer | grok, gemini, deepseek, qwen4max | a different model than the implementer; catches a false done |
-| researcher | manus, grok, dola, kimi | answers questions about packages, versions and upstream docs |
 

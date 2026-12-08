@@ -1,30 +1,24 @@
-# PLAN - Flutter-App-Template (ops layer wave)
+# PLAN — Flutter-App-Template
 
-## Goal
-Every new app generated from this template starts with the coordination layer already in place:
-so the owner can hand a task to any of his free AI accounts, read the queue from the phone, and
-never lose work when a seat runs out of credits in the middle of a task.
+القالب نفسه مستودع له طبقته الخاصة: هذه الخطة تخص تطوير القالب، وتاريخه محفوظ هنا وفي git.
+عند توليد تطبيق جديد يشغّل المالك `tool/rename_app.sh` فتُستبدل هذه الخطة بخطة عربية نظيفة للتطبيق الجديد (البطاقات القديمة تُحذف، والمقاعد والمسارات المجمّدة تبقى).
 
-## Scope
-- In scope: the `.ops/` layer (PLAN, cards, ledger, seats, frozen paths), the CI that enforces it
-  (the contract gate on pull requests, the ledger after every merge), and the seat registry.
-- Out of scope: the Flutter code itself (the spine and the recipes stay as they are), the gateway
-  internals (they live in Flutter-Android-Build), release signing, branch protection.
+## موجة سابقة (منجزة): طبقة التنسيق ops
+- T-01: شحن طبقة `.ops/` مع كل تطبيق جديد — منجزة (PR #11، والدفتر يُنشر على فرع `ops-ledger` لأن main محمي).
+- T-02: تشغيل أول بطاقة حقيقية في تطبيق حقيقي — ما زالت مفتوحة؛ تُنفَّذ في مستودع تطبيق، لا هنا.
 
-## Phases and the task graph
-| Task | Title | Depends on | Tier | Lane | CI cycles |
-|---|---|---|---|---|---|
-| T-01 | Ship the ops layer with every new app | - | A | `.ops/**`, `.github/workflows/ops.yml`, `AGENTS.md` | 2 |
-| T-02 | Run the first real card in a real app | T-01 | A | the app repository | 2 |
+## الموجة الحالية (2026-12-08): تقوية القالب
+| المهمة | العنوان | تعتمد على | المسار (lane) | دورات CI |
+|---|---|---|---|---|
+| T-03 | سياسة اللغة + مقاعد مجهولة + أدوات مُختبَرة + README بالعربية والإنجليزية | - | ملفات القالب غير المجمّدة (انظر البطاقة) | 2 |
+| T-04 | ترقية ops.yml إلى وسم البوابة v1.3.0 بعد وسمه | T-03 | .github/workflows/ops.yml | 2 |
 
-## CI budget
-Two cycles per task. The gate and the ledger are seconds-long python jobs; the APK build of the
-caller workflow is the expensive part and it is unchanged by this wave.
-
-## Decisions
-| Decision | Why | Frozen? |
+## القرارات
+| القرار | السبب | مجمّد؟ |
 |---|---|---|
-| The gateway holds the scripts and the reusable workflows; the app holds the state | one implementation, many apps, no duplication | yes |
-| The ledger is written by CI only | one writer, zero merge conflicts, no manual bookkeeping | yes |
-| The template pins the released gateway tag (`v1.2.0`) | the repo convention pins a released gateway ref, never `main` | yes |
-| The ledger is published on the `ops-ledger` branch, not committed to `main` | the default branch is protected: a CI push to `main` is rejected with `GH006`; the cards stay the source of truth | yes |
+| البوابة تحمل السكربتات والسير القابل لإعادة الاستخدام؛ التطبيق يحمل الحالة | تنفيذ واحد لتطبيقات كثيرة، بلا تكرار | نعم |
+| الدفتر (LEDGER) يكتبه CI وحده | كاتب واحد، صفر تعارضات، لا سجلات يدوية | نعم |
+| الدفتر يُنشر على فرع ops-ledger لا على main | الفرع الافتراضي محمي (GH006)؛ البطاقات تبقى مصدر الحقيقة | نعم |
+| التثبيتات منفصلة عن قصد: build-apk.yml يتبع نسخة القالب في البوابة (v1.1.1 حاليًا، فحص drift بايت ببايت)، وops.yml يتبع وسم إصدار الـops (v1.2.0 حاليًا) | كل تثبيت يتحرك ببطاقته الخاصة؛ توحيدهما يكسر فحص drift | نعم |
+| المقاعد مجهولة: seatA..seatL بلا أسماء نماذج ولا قدرات ولا أدوار في seats.json | المالك وحده يعرف التطابق؛ المستودع لا يصنّف النماذج | نعم |
+| الملفات غير التقنية بالعربية (LANGUAGE_POLICY.md) | المالك يقرأ من هاتفه؛ أربعة أسطر إنجليزية غير مفهومة = عقد مكسور | نعم |

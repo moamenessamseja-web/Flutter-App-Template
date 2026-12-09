@@ -16,7 +16,7 @@ You cannot run the gate scripts in that mode; HTTP_ONLY.md defines the API equiv
 
 ## Facts to respect in every target repository
 - `.github/workflows/build-apk.yml` calls the gateway's reusable workflow. Keep the Flutter version pinned.
-- The two gateway pins move separately ON PURPOSE: `build-apk.yml` matches the gateway's template copy byte by byte (drift-checked; currently v1.1.1), while `ops.yml` follows the released ops tag (currently v1.2.0). Never "unify" them; bumping either is its own card.
+- The two gateway pins move separately ON PURPOSE: `build-apk.yml` matches the gateway's template copy byte by byte (drift-checked; currently v1.1.1), while `ops.yml` follows the released ops tag (currently v1.3.1). Never "unify" them; bumping either is its own card.
 - Commit `pubspec.lock` if it exists (the pub cache key uses its hash). If it does not exist yet: dispatch the `Lockfile` dispatcher on this branch (Actions → Lockfile; it commits `pubspec.lock` and refuses `main`), or pin exact versions from the `Resolved dependencies` annotation of a green build.
 - The applicationId is fixed by the pubspec `name` (+ `--org`). Decide it BEFORE the first APK is installed on the owner's phone; it cannot change afterwards without uninstalling.
 - Work on `agent/<seat>/<task>`, open a PR with the agent's own PAT (a PR opened with `GITHUB_TOKEN` does not start CI; a human PR from the web UI always does). Merge to `main` only after CI is green and the owner accepts.

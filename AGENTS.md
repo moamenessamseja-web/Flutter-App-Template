@@ -4,12 +4,18 @@
 
 Before any work in this repository, use the central engineering gateway:
 1. `git clone --depth 1 https://github.com/moamenessamseja-web/Flutter-Android-Build.git "${TMPDIR:-/tmp}/gateway"` — on Android/Termux there is no `/tmp`; `$TMPDIR` is the writable temp dir. Below, `$GW` is that directory.
-2. Read `$GW/.agent/README.md` and follow it (it points to the Engineering in Charge skill, which you must read first), then `$GW/.agent/RUN.md` for the delivery recipe.
-3. This repository's own memory is in `.agent/` (create it with the gateway's `init_agent.py` if missing). Read it after the gateway.
-4. Never assume this project has the same architecture as another one; inspect it first.
+2. Read `$GW/.agent/README.md` as the gateway index, then read **Engineering in Charge** fully before any code work, and read `$GW/.agent/RUN.md` for delivery.
+3. Activate the matching central skills from `$GW/.skills/` — do not skip them:
+   - `engineer-in-charge/SKILL.md`: **always first**, for every code/project task.
+   - `flutter-ci-engineering/SKILL.md`: every Flutter/Android build, analyzer, test, APK, CI, workflow, handoff or release task.
+   - `design/SKILL.md` and `design/DESIGN.md`: any UI, UX, navigation, RTL/LTR, visual hierarchy, component or Flutter screen work.
+   - `agent-orchestration/SKILL.md`: any seats, `.ops/`, task cards, ledger, lanes, probes, cooldowns, failover or multi-agent work.
+   Read the references those skills point to when the task needs them. The skills are centralized in the gateway; do not assume they are copied into the app clone.
+4. This repository's own memory is in `.agent/` (create it with the gateway's `init_agent.py` if missing). Read it after the gateway. When `init_agent.py` creates `.agent/README.md`, add the existing `.agent/HTTP_ONLY.md` to its file index; the method audit expects it.
+5. Never assume this project has the same architecture as another one; inspect it first.
 
 ## If your harness has no bash/git
-Follow `.agent/HTTP_ONLY.md` instead. No git? Fetch the gateway files directly (no token, public repo):
+Follow the **complete** `.agent/HTTP_ONLY.md` profile instead. It is the HTTP REST equivalent for orientation, read, branch, multi-file commit, PR, CI polling, artifacts and stop gate; do not improvise a different write path. No git? Fetch the gateway files directly (no token, public repo):
 `https://raw.githubusercontent.com/moamenessamseja-web/Flutter-Android-Build/main/<path>`
 Start with `.agent/README.md`, then `.agent/ACCESS.md`, then `.agent/HTTP_ONLY.md`.
 You cannot run the gate scripts in that mode; HTTP_ONLY.md defines the API equivalents. A harness without bash/git is an architect or reviewer seat: it gets the card text pasted in and answers with text; a writer seat does the git work.

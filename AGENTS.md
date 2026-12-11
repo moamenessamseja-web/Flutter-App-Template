@@ -11,7 +11,7 @@ Before any work in this repository, use the central engineering gateway:
    - `design/SKILL.md` and `design/DESIGN.md`: any UI, UX, navigation, RTL/LTR, visual hierarchy, component or Flutter screen work.
    - `agent-orchestration/SKILL.md`: any seats, `.ops/`, task cards, ledger, lanes, probes, cooldowns, failover or multi-agent work.
    Read the references those skills point to when the task needs them. The skills are centralized in the gateway; do not assume they are copied into the app clone.
-4. This repository's own memory is in `.agent/` (create it with the gateway's `init_agent.py` if missing). Read it after the gateway. When `init_agent.py` creates `.agent/README.md`, add the existing `.agent/HTTP_ONLY.md` to its file index; the method audit expects it.
+4. This repository's own memory is in `.agent/` (create it with the gateway's `init_agent.py` if missing). Read it after the gateway. The current gateway `init_agent.py` template includes the existing `.agent/HTTP_ONLY.md` in the generated index automatically. Verify the row exists; if using an older pinned gateway, add it once, never duplicate it.
 5. Never assume this project has the same architecture as another one; inspect it first.
 
 ## If your harness has no bash/git

@@ -4,12 +4,18 @@
 
 Before any work in this repository, use the central engineering gateway:
 1. `git clone --depth 1 https://github.com/moamenessamseja-web/Flutter-Android-Build.git "${TMPDIR:-/tmp}/gateway"` — on Android/Termux there is no `/tmp`; `$TMPDIR` is the writable temp dir. Below, `$GW` is that directory.
-2. Read `$GW/.agent/README.md` and follow it (it points to the Engineering in Charge skill, which you must read first), then `$GW/.agent/RUN.md` for the delivery recipe.
-3. This repository's own memory is in `.agent/` (create it with the gateway's `init_agent.py` if missing). Read it after the gateway.
-4. Never assume this project has the same architecture as another one; inspect it first.
+2. Read `$GW/.agent/README.md` as the gateway index, then read **Engineering in Charge** fully before any code work, and read `$GW/.agent/RUN.md` for delivery.
+3. Activate the matching central skills from `$GW/.skills/` — do not skip them:
+   - `engineer-in-charge/SKILL.md`: **always first**, for every code/project task.
+   - `flutter-ci-engineering/SKILL.md`: every Flutter/Android build, analyzer, test, APK, CI, workflow, handoff or release task.
+   - `design/SKILL.md` and `design/DESIGN.md`: any UI, UX, navigation, RTL/LTR, visual hierarchy, component or Flutter screen work.
+   - `agent-orchestration/SKILL.md`: any seats, `.ops/`, task cards, ledger, lanes, probes, cooldowns, failover or multi-agent work.
+   Read the references those skills point to when the task needs them. The skills are centralized in the gateway; do not assume they are copied into the app clone.
+4. This repository's own memory is in `.agent/` (create it with the gateway's `init_agent.py` if missing). Read it after the gateway. The current gateway `init_agent.py` template includes the existing `.agent/HTTP_ONLY.md` in the generated index automatically. Verify the row exists; if using an older pinned gateway, add it once, never duplicate it.
+5. Never assume this project has the same architecture as another one; inspect it first.
 
 ## If your harness has no bash/git
-Follow `.agent/HTTP_ONLY.md` instead. No git? Fetch the gateway files directly (no token, public repo):
+Follow the **complete** `.agent/HTTP_ONLY.md` profile instead. It is the HTTP REST equivalent for orientation, read, branch, multi-file commit, PR, CI polling, artifacts and stop gate; do not improvise a different write path. No git? Fetch the gateway files directly (no token, public repo):
 `https://raw.githubusercontent.com/moamenessamseja-web/Flutter-Android-Build/main/<path>`
 Start with `.agent/README.md`, then `.agent/ACCESS.md`, then `.agent/HTTP_ONLY.md`.
 You cannot run the gate scripts in that mode; HTTP_ONLY.md defines the API equivalents. A harness without bash/git is an architect or reviewer seat: it gets the card text pasted in and answers with text; a writer seat does the git work.
@@ -22,7 +28,7 @@ You cannot run the gate scripts in that mode; HTTP_ONLY.md defines the API equiv
 - Work on `agent/<seat>/<task>`, open a PR with the agent's own PAT (a PR opened with `GITHUB_TOKEN` does not start CI; a human PR from the web UI always does). Merge to `main` only after CI is green and the owner accepts.
 
 ## Facts of this repository (generated from Flutter-App-Template)
-- **First step for a new app: run the rename, once, before any APK is installed:** `bash tool/rename_app.sh <package_name> "<Launcher label>" [--org com.example]`. It sets the pubspec name and description, the package imports, the launcher label, (optionally) the organisation, **and resets `.ops/`** (fresh Arabic PLAN, empty tasks, reset failure log) so the app starts with its own history, not the template's. Ask the owner for the name and label; do not guess.
+- **First step for a new app: set identity once, before any APK build/install.** With bash, run `bash tool/rename_app.sh <package_name> "<Launcher label>" [--org com.example]`. Without bash/git, create a feature branch and dispatch `.github/workflows/initialize-app.yml` with `package_name`, `launcher_label` and `org`; the full API sequence is in `.agent/HTTP_ONLY.md`. Both paths run the same validated script, rename imports/docs/launcher label, and reset `.ops/`. Ask the owner for the package name and launcher label; do not guess.
 - `android/` is NOT committed: the central workflow generates it on every build (`flutter create --platforms=android --project-name <pubspec name> --org <org>`), then `tool/ci_android.sh` applies `tool/android_label.txt` and the features listed in `tool/android_features.txt` (available: `notifications`). Native changes go through that script — `bash tool/ci_android_selftest.sh` dry-runs it on mock fixtures in seconds (the `Script check` job runs it on every PR).
 - Layers: `lib/domain` (pure Dart, no Flutter imports), `lib/data` (storage behind an interface), `lib/ui` (strings table Arabic/English, widgets). Strings are getters over one table: write `Text(S.hello)`, never `const Text(S.hello)`.
 - Tests: `python3 $GW/.skills/engineer-in-charge/scripts/pure_dart_tests.py .` runs the pure ones in seconds on Linux/macOS. There is no official Dart SDK for Android: on a phone, tests run in CI (or under proot-distro). Widget/plugin tests run only in CI.

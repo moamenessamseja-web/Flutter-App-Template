@@ -11,7 +11,7 @@ Everything reusable (build workflow, agent rules, skills, scripts) lives in the 
 
 ## New app in six steps (phone browser, desktop mode)
 1. **Use this template** → create the repository.
-2. Run the rename once (Termux or any seat with bash): `bash tool/rename_app.sh <package_name> "<Launcher label>" [--org com.example]`. It also resets `.ops/`, so the new app starts with its own plan — not the template's history.
+2. Set identity once before any build/install: run `bash tool/rename_app.sh <package_name> "<Launcher label>" [--org com.example]` from Termux/a bash seat, or use the `Initialize App` workflow on a feature branch when the seat is HTTP-only. Both paths run the same script and reset `.ops/` for the new app.
 3. Give an agent the idea. It reads `AGENTS.md`, and `LANGUAGE_POLICY.md` (human-facing files are written in Arabic).
 4. The agent works on `agent/<seat>/<task>` and opens a PR naming its card (`Ops-Task: T-xx`).
 5. CI is the judge: `Build APK` + `Ops` + `Script check` must be green.

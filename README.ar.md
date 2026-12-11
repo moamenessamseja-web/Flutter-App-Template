@@ -11,7 +11,7 @@
 
 ## تطبيق جديد في ست خطوات (متصفح الهاتف، وضع سطح المكتب)
 1. **Use this template** → أنشئ المستودع.
-2. شغّل إعادة التسمية مرة واحدة (Termux أو أي مقعد فيه bash): `bash tool/rename_app.sh <package_name> "<اسم المشغّل>" [--org com.example]`. وهي أيضًا تصفّر `.ops/` ليبدأ التطبيق الجديد بخطته هو، لا بتاريخ القالب.
+2. اضبط الهوية مرة واحدة قبل أي Build أو تثبيت: شغّل `bash tool/rename_app.sh <package_name> "<اسم المشغّل>" [--org com.example]` من Termux/مقعد يدعم bash، أو شغّل `Initialize App` على فرع feature إذا كان المقعد HTTP-only. المساران يشغّلان السكربت نفسه ويصفّران `.ops/` ليبدأ التطبيق الجديد بخطته، لا بتاريخ القالب.
 3. أعطِ الوكيل الفكرة. سيقرأ `AGENTS.md` و`LANGUAGE_POLICY.md` (الملفات الموجّهة للإنسان تُكتب بالعربية).
 4. يعمل الوكيل على فرع `agent/<seat>/<task>` ويفتح PR يسمّي بطاقته (`Ops-Task: T-xx`).
 5. الـCI هو الحكم: يجب أن تخضرّ `Build APK` و`Ops` و`Script check`.

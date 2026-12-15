@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Self-test for tool/ci_android.sh and tool/rename_app.sh on mock fixtures — no Flutter, no network.
 # Runs in seconds: locally, in Termux, and in the "Script check" CI job on every PR.
-# It proves the injections verify themselves, stay idempotent, and that the rename resets .ops/.
+# It proves the injections stay idempotent, identity setup preserves Ops, and template memory is removed only once.
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 WORK="$(mktemp -d "${TMPDIR:-/tmp}/ci_selftest.XXXXXX")"
@@ -56,7 +56,7 @@ E="$WORK/empty"; mkdir -p "$E/tool"; cp "$HERE/ci_android.sh" "$E/tool/"
 must_fail "missing manifest fails loudly" bash -c 'cd "$1" && bash tool/ci_android.sh' _ "$E"
 
 # ---------- rename_app.sh ----------
-R="$WORK/rename-case"; mkdir -p "$R/lib" "$R/test" "$R/docs" "$R/tool" "$R/.github/workflows" "$R/.ops/tasks"
+R="$WORK/rename-case"; mkdir -p "$R/lib" "$R/test" "$R/docs" "$R/tool" "$R/.github/workflows" "$R/.agent" "$R/.ops/tasks"
 cp "$HERE/rename_app.sh" "$R/tool/"
 cat > "$R/pubspec.yaml" <<'PS'
 name: app_template
@@ -66,16 +66,31 @@ version: 1.0.0+1
 PS
 printf "import 'package:app_template/app.dart';\n" > "$R/lib/main.dart"
 printf "import 'package:app_template/data/storage.dart';\n" > "$R/test/a_test.dart"
-for f in AGENTS.md README.md README.ar.md docs/RECIPES.md; do printf 'app_template app_template\n' > "$R/$f"; done
+for f in AGENTS.md README.md README.ar.md; do printf 'app_template app_template\n' > "$R/$f"; done
 printf '%s\n' '# comment' 'App Template' > "$R/tool/android_label.txt"
 printf 'jobs:\n  android:\n    with:\n      scaffold_args: "--org com.moamen"\n' > "$R/.github/workflows/build-apk.yml"
-printf 'old template plan\n' > "$R/.ops/PLAN.md"
-printf 'card\n' > "$R/.ops/tasks/T-01.md"; printf 'card\n' > "$R/.ops/tasks/T-02.md"
-printf 'stale ledger\n' > "$R/.ops/LEDGER.md"
-printf '{"version":2,"seats":["seatA","seatB"]}\n' > "$R/.ops/seats.json"
-printf 'lib/app.dart\n' > "$R/.ops/frozen.txt"
-printf '# ops readme\n' > "$R/.ops/README.md"
-printf '2026-12-01T00:00:00Z seat=seatA task=T-01 reason=daily\n' > "$R/.ops/SEAT_FAILURES.log"
+printf 'app-template ops state must remain untouched\n' > "$R/.ops/PLAN.md"
+printf 'historical card T-02\n' > "$R/.ops/tasks/T-02.md"
+printf 'ledger sentinel\n' > "$R/.ops/LEDGER.md"
+printf 'gateway profile\n' > "$R/.agent/HTTP_ONLY.md"
+printf 'gateway index\n' > "$R/.agent/README.md"
+printf 'owner-provided file\n' > "$R/.agent/ACCESS.md"
+for f in BRIEF.md IMPLEMENTATION_STATE.md HANDOFF.md CHANGELOG.md; do printf 'template memory: %s\n' "$f" > "$R/.agent/$f"; done
+cat > "$R/.agent/.template-memory" <<'MEM'
+# Template-owned memory paths; rename_app.sh removes only these when initializing app_template.
+BRIEF.md
+IMPLEMENTATION_STATE.md
+HANDOFF.md
+CHANGELOG.md
+MEM
+starter_before="$(find "$R" -type f -print0 | sort -z | xargs -0 sha256sum | sha256sum)"
+must_fail "empty label rejected" bash -c 'cd "$1" && bash tool/rename_app.sh other_app "   "' _ "$R"
+must_fail "bad package rejected" bash -c 'cd "$1" && bash tool/rename_app.sh Bad-Name "x"' _ "$R"
+must_fail "bad org rejected" bash -c 'cd "$1" && bash tool/rename_app.sh other_app "x" --org NOT-ORG' _ "$R"
+starter_after="$(find "$R" -type f -print0 | sort -z | xargs -0 sha256sum | sha256sum)"
+[ "$starter_before" = "$starter_after" ] || { echo "FAIL: invalid input modified the fixture"; exit 1; }
+ok "invalid inputs make no mutations"
+ops_before="$(find "$R/.ops" -type f -print0 | sort -z | xargs -0 sha256sum)"
 (cd "$R" && bash tool/rename_app.sh my_app "عدّادي" --org com.example)
 must "pubspec name set"          grep -q '^name: my_app' "$R/pubspec.yaml"
 must "pubspec description set"   grep -q 'عدّادي' "$R/pubspec.yaml"
@@ -86,18 +101,38 @@ must "docs renamed (en)"         grep -q 'my_app' "$R/README.md"
 must "docs renamed (ar)"         grep -q 'my_app' "$R/README.ar.md"
 must "launcher label set"        bash -c '[ "$(sed -n 2p "$1")" = "عدّادي" ]' _ "$R/tool/android_label.txt"
 must "org set in workflow"       grep -q -- '--org com.example' "$R/.github/workflows/build-apk.yml"
-must "old cards removed"         bash -c '[ -z "$(find "$1/.ops/tasks" -name "*.md")" ]' _ "$R"
-must "stale LEDGER removed"      bash -c '[ ! -f "$1/.ops/LEDGER.md" ]' _ "$R"
-must "fresh PLAN is Arabic"      grep -q 'خطة الموجة' "$R/.ops/PLAN.md"
-must "fresh PLAN names the app"  grep -q 'my_app' "$R/.ops/PLAN.md"
-must "seats.json kept"           grep -q 'seatA' "$R/.ops/seats.json"
-must "frozen.txt kept"           grep -q 'lib/app.dart' "$R/.ops/frozen.txt"
-must "failure log reset"         bash -c '! grep -q "reason=daily" "$1/.ops/SEAT_FAILURES.log"' _ "$R"
-must_fail "empty label rejected"     bash -c 'cd "$1" && bash tool/rename_app.sh other_app "   "' _ "$R"
-must_fail "bad package rejected"     bash -c 'cd "$1" && bash tool/rename_app.sh Bad-Name "x"' _ "$R"
-must_fail "bad org rejected"         bash -c 'cd "$1" && bash tool/rename_app.sh other_app "x" --org NOT-ORG' _ "$R"
-must "bad org left name untouched"   grep -q '^name: my_app' "$R/pubspec.yaml"
+must "ops files left unchanged"  bash -c '[ "$(find "$1/.ops" -type f -print0 | sort -z | xargs -0 sha256sum)" = "$2" ]' _ "$R" "$ops_before"
+must "HTTP-only profile preserved" grep -q 'gateway profile' "$R/.agent/HTTP_ONLY.md"
+must "gateway index preserved"   grep -q 'gateway index' "$R/.agent/README.md"
+must "other agent file preserved" grep -q 'owner-provided' "$R/.agent/ACCESS.md"
+must_fail "template brief removed once" test -e "$R/.agent/BRIEF.md"
+must_fail "template state removed once" test -e "$R/.agent/IMPLEMENTATION_STATE.md"
+must_fail "template handoff removed once" test -e "$R/.agent/HANDOFF.md"
+must_fail "template changelog removed once" test -e "$R/.agent/CHANGELOG.md"
+must_fail "template memory marker removed" test -e "$R/.agent/.template-memory"
+printf 'later agent-owned handoff\n' > "$R/.agent/HANDOFF.md"
 (cd "$R" && bash tool/rename_app.sh my_app "عدّادي" --org com.example)
-must "rename is repeatable"      grep -q '^name: my_app' "$R/pubspec.yaml"
+must "later agent memory survives rerun" grep -q 'later agent-owned' "$R/.agent/HANDOFF.md"
+
+# An already initialized identity cannot be changed unless the owner opts in.
+identity_before="$(find "$R" -type f -print0 | sort -z | xargs -0 sha256sum | sha256sum)"
+must_fail "identity change rejected by default" bash -c 'cd "$1" && bash tool/rename_app.sh other_app "اسم جديد" --org com.example' _ "$R"
+identity_after="$(find "$R" -type f -print0 | sort -z | xargs -0 sha256sum | sha256sum)"
+[ "$identity_before" = "$identity_after" ] || { echo "FAIL: rejected identity change modified files"; exit 1; }
+ok "rejected identity change made no mutations"
+must_fail "applicationId prefix change rejected by default" bash -c 'cd "$1" && bash tool/rename_app.sh my_app "عدّادي" --org org.example' _ "$R"
+(cd "$R" && bash tool/rename_app.sh other_app "اسم جديد" --org com.example --allow-application-id-change)
+must "explicit applicationId change accepted" grep -q '^name: other_app' "$R/pubspec.yaml"
+must "explicit identity change updates imports" grep -q 'package:other_app/' "$R/lib/main.dart"
+(cd "$R" && bash tool/rename_app.sh other_app "اسم جديد" --org org.example --allow-application-id-change)
+must "explicit org change accepted" grep -q -- '--org org.example' "$R/.github/workflows/build-apk.yml"
+
+N="$WORK/no-ops-case"; mkdir -p "$N/lib" "$N/test" "$N/tool" "$N/.github/workflows"
+cp "$HERE/rename_app.sh" "$N/tool/"
+printf 'name: app_template\ndescription: template\n' > "$N/pubspec.yaml"
+printf 'jobs:\n  android:\n    with:\n      scaffold_args: "--org com.moamen"\n' > "$N/.github/workflows/build-apk.yml"
+printf '%s\n' '# comment' 'App Template' > "$N/tool/android_label.txt"
+(cd "$N" && bash tool/rename_app.sh clean_app "تطبيق نظيف")
+must_fail "rename does not create ops" test -e "$N/.ops"
 
 echo "tool self-test: $PASS passed, 0 failed"

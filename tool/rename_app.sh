@@ -1,33 +1,29 @@
 #!/usr/bin/env bash
-# Gives a repository generated from this template its real identity, and a CLEAN .ops/ layer.
-# Run it ONCE, before the first APK is installed.
+# Set the identity of a repository generated from this template.
+# Run before the first APK is installed whenever possible.
 #
-#   bash tool/rename_app.sh <package_name> "<Launcher label>" [--org com.example]
+#   bash tool/rename_app.sh <package_name> "<Launcher label>" [--org com.example] [--allow-application-id-change]
 #
-# What it does (all of it, in one run):
-#   1. pubspec.yaml: name -> <package_name>, description -> the launcher label.
-#   2. lib/ and test/: every `package:<old>/` import becomes `package:<new>/`.
-#   3. Docs the agent reads (AGENTS.md, README.md, README.ar.md, docs/RECIPES.md): the old name is replaced.
-#   4. tool/android_label.txt: the launcher label (any language).
-#   5. --org (optional): the applicationId prefix in .github/workflows/build-apk.yml.
-#   6. .ops/ RESET: the template's own history (PLAN, cards, LEDGER, failure log) is removed and a fresh
-#      Arabic PLAN skeleton is written, so the new app starts with ITS OWN plan. seats.json (anonymous
-#      seat ids), frozen.txt and .ops/README.md are kept.
-#
-# package_name: lowercase snake_case (e.g. my_app). The Android applicationId becomes <org>.<package_name>
-#               and CANNOT change after an APK was installed on a phone without uninstalling the app.
-# All inputs are validated BEFORE anything is written. Requires GNU sed (CI runners, Termux);
-# BSD/macOS sed lacks \b — run this in CI or Termux, not macOS.
+# The initial identity may be selected freely. Once pubspec.yaml is no longer named app_template,
+# changing package_name or applicationId prefix is refused unless the explicit opt-in is supplied.
+# This script never creates, removes, or rewrites .ops/.
 set -euo pipefail
 
-usage='usage: rename_app.sh <package_name> "<Launcher label>" [--org com.example]'
+usage='usage: rename_app.sh <package_name> "<Launcher label>" [--org com.example] [--allow-application-id-change]'
 new="${1:?${usage}}"
 label="${2:?${usage}}"
 shift 2
 org=""
+allow_application_id_change=0
 while [ $# -gt 0 ]; do
   case "$1" in
-    --org) org="${2:?--org needs a value}"; shift 2 ;;
+    --org)
+      [ $# -ge 2 ] || { echo "--org needs a value"; exit 2; }
+      [ -z "$org" ] || { echo "--org may be specified only once"; exit 2; }
+      org="$2"; shift 2 ;;
+    --allow-application-id-change)
+      [ "$allow_application_id_change" = 0 ] || { echo "--allow-application-id-change may be specified only once"; exit 2; }
+      allow_application_id_change=1; shift ;;
     *) echo "unknown argument: $1"; exit 2 ;;
   esac
 done
@@ -44,19 +40,42 @@ case "$label" in
   *': '*)  echo "the launcher label must not contain ': ' (it would break the pubspec description)"; exit 1 ;;
 esac
 [ -f pubspec.yaml ] || { echo "run it from the repository root (pubspec.yaml not found)"; exit 1; }
+[ -f .github/workflows/build-apk.yml ] || { echo ".github/workflows/build-apk.yml not found"; exit 1; }
 old="$(sed -n 's/^name:[[:space:]]*//p' pubspec.yaml | sed 's/[[:space:]]*#.*$//' | head -n 1 | tr -d "\"' \r")"
 [ -n "$old" ] || { echo "no name in pubspec.yaml"; exit 1; }
+org_current="$(sed -n 's/.*--org \([A-Za-z0-9_.]*\).*/\1/p' .github/workflows/build-apk.yml | head -n 1)"
+org_target="${org:-$org_current}"
+
+if [ "$old" != "app_template" ] && { [ "$old" != "$new" ] || [ "$org_current" != "$org_target" ]; } && [ "$allow_application_id_change" = 0 ]; then
+  echo "refusing to change initialized identity (${org_current:-<unknown>}.${old} -> ${org_target:-<unknown>}.${new}); pass --allow-application-id-change only if this is intentional"
+  exit 1
+fi
+if [ -n "$org" ] && [ -z "$org_current" ]; then
+  echo "could not find the current --org in .github/workflows/build-apk.yml"
+  exit 1
+fi
+
+# A marker is an allow-listed manifest, not permission to delete arbitrary .agent files.
+if [ "$old" = "app_template" ] && [ -f .agent/.template-memory ]; then
+  while IFS= read -r memory_file || [ -n "$memory_file" ]; do
+    case "$memory_file" in
+      ''|\#*) continue ;;
+      BRIEF.md|IMPLEMENTATION_STATE.md|HANDOFF.md|CHANGELOG.md) ;;
+      *) echo "unsupported template-memory entry: $memory_file"; exit 1 ;;
+    esac
+  done < .agent/.template-memory
+fi
 
 if [ "$old" != "$new" ]; then
   sed -i "s/^name:[[:space:]]*.*/name: ${new}/" pubspec.yaml
   grep -rl "package:${old}/" lib test 2>/dev/null | while IFS= read -r f; do sed -i "s#package:${old}/#package:${new}/#g" "$f"; done || true
-  # mentions in the docs the agent reads (\b = GNU sed word boundary)
-  for f in AGENTS.md README.md README.ar.md docs/RECIPES.md; do
-    [ -f "$f" ] && sed -i "s/\b${old}\b/${new}/g" "$f"
+  # Replace app-name references only in the supported project instructions and READMEs.
+  for f in AGENTS.md README.md README.ar.md; do
+    [ -f "$f" ] && sed -i "s/\\b${old}\\b/${new}/g" "$f"
   done
 fi
 
-# pubspec description (escape \ | & for the sed replacement)
+# pubspec description (escape \\ | & for the sed replacement)
 desc_safe="$(printf '%s' "$label_trim" | sed -e 's/[\\|&]/\\&/g')"
 sed -i "s|^description:.*|description: ${desc_safe} (built from Flutter-App-Template).|" pubspec.yaml
 
@@ -69,39 +88,19 @@ if [ -n "$org" ]; then
 fi
 org_now="$(sed -n 's/.*--org \([A-Za-z0-9_.]*\).*/\1/p' .github/workflows/build-apk.yml | head -n 1)"
 
-# ---- .ops/ reset: the app starts with its own history, not the template's ----
-if [ -d .ops ]; then
-  rm -f .ops/tasks/*.md .ops/LEDGER.md
-  mkdir -p .ops/tasks
-  cat > .ops/PLAN.md <<PLANRESET
-# PLAN — ${label_trim}
-
-خطة الموجة الأولى لتطبيق ${new} (حزمة Dart: ${new}). يملأ المقعد المعماري هذه الخطة قبل أول مهمة.
-
-## الهدف
-ماذا يجب أن يصل إلى هاتف المالك في هذه الموجة، وكيف يبدو "انتهى" على الشاشة.
-
-## النطاق
-- داخل النطاق:
-- خارج النطاق (مجمّد بقرار):
-
-## المهام
-| المهمة | العنوان | تعتمد على | المسار (lane) | دورات CI |
-|---|---|---|---|---|
-
-## القرارات
-| القرار | السبب | مجمّد؟ |
-|---|---|---|
-
-القواعد: بطاقة واحدة = PR واحد = دورتا CI كحد أقصى. نص البطاقات بالعربية (LANGUAGE_POLICY.md)، والمقاعد بمعرّفاتها المجهولة فقط (seatA، seatB، ...).
-PLANRESET
-  printf '%s\n' \
-    '# سجل موت المقاعد: <timestamp> seat=<id> task=<id> reason=<daily|429|timeout|5xx>' \
-    '# الراوتر يتخطى المقعد طوال فترة التهدئة الخاصة به' > .ops/SEAT_FAILURES.log
-  echo ".ops/ reset: fresh Arabic PLAN, empty tasks/, reset failure log (seats.json, frozen.txt, README.md kept)"
+# Remove only the starter memory listed by the marker, once, on the original template name.
+if [ "$old" = "app_template" ] && [ -f .agent/.template-memory ]; then
+  while IFS= read -r memory_file || [ -n "$memory_file" ]; do
+    case "$memory_file" in
+      ''|\#*) continue ;;
+      BRIEF.md|IMPLEMENTATION_STATE.md|HANDOFF.md|CHANGELOG.md) rm -f ".agent/$memory_file" ;;
+    esac
+  done < .agent/.template-memory
+  rm -f .agent/.template-memory
+  echo "template .agent starter memory removed once; HTTP_ONLY.md and other agent files preserved"
 fi
 
 echo "renamed: ${old} -> ${new}; launcher label: ${label_trim}"
-echo "applicationId will be: ${org_now:-<org>}.${new}   (fixed after the first install on a phone)"
-echo "تم: الحزمة ${new}، اسم المشغّل ${label_trim}، وطبقة .ops/ نظيفة لتطبيقك."
+echo "applicationId: ${org_now:-<org>}.${new}   (avoid changing after the first install; explicit override requires --allow-application-id-change)"
+echo "تم ضبط الحزمة ${new} واسم المشغّل ${label_trim}. لم تُعدّل طبقة .ops/."
 echo "next: run the pure-Dart tests (or CI), commit on a branch, open a PR, wait for CI."

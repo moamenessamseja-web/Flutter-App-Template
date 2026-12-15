@@ -1,12 +1,32 @@
-/// Pure Dart: the app language, read by the UI strings (and by domain labels when you add them).
-/// One global is enough for a one-user app; whoever changes the language sets it BEFORE notifying the UI.
-library;
+/// The supported language choices owned by this application.
+///
+/// This is deliberately pure Dart: it never changes the operating-system or
+/// another application's language setting.
+enum AppLanguage {
+  arabic('ar'),
+  english('en');
 
-class AppLanguage {
-  const AppLanguage._();
+  const AppLanguage(this.code);
 
-  /// 'ar' or 'en'.
-  static String code = 'ar';
+  /// Stable persisted language code.
+  final String code;
 
-  static bool get isArabic => code != 'en';
+  bool get isArabic => this == AppLanguage.arabic;
+
+  /// Resolve a stored or requested language code, defaulting to Arabic.
+  static AppLanguage fromCode(
+    String? code, {
+    AppLanguage fallback = AppLanguage.arabic,
+  }) {
+    final normalized =
+        code?.trim().toLowerCase().split(RegExp(r'[-_]')).first;
+    switch (normalized) {
+      case 'ar':
+        return AppLanguage.arabic;
+      case 'en':
+        return AppLanguage.english;
+      default:
+        return fallback;
+    }
+  }
 }

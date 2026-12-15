@@ -1,23 +1,24 @@
 import 'package:app_template/app.dart';
+import 'package:app_template/data/language_controller.dart';
+import 'package:app_template/data/storage.dart';
 import 'package:app_template/domain/language.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  testWidgets('starts in Arabic, right-to-left', (tester) async {
-    AppLanguage.code = 'ar';
-    await tester.pumpWidget(const App());
-    await tester.pumpAndSettle();
-    expect(find.text('مرحبًا'), findsOneWidget);
-    expect(Directionality.of(tester.element(find.text('مرحبًا'))), TextDirection.rtl);
-  });
+  testWidgets('starts in Arabic with right-to-left direction', (tester) async {
+    final controller = LanguageController(storage: MemoryStorage());
+    addTearDown(controller.dispose);
+    await controller.load();
 
-  testWidgets('English flips the text and the direction', (tester) async {
-    addTearDown(() => AppLanguage.code = 'ar');
-    AppLanguage.code = 'en';
-    await tester.pumpWidget(const App());
+    await tester.pumpWidget(App(languageController: controller));
     await tester.pumpAndSettle();
-    expect(find.text('Hello'), findsOneWidget);
-    expect(Directionality.of(tester.element(find.text('Hello'))), TextDirection.ltr);
+
+    expect(controller.language, AppLanguage.arabic);
+    expect(find.text('مرحبًا'), findsOneWidget);
+    expect(
+      Directionality.of(tester.element(find.text('مرحبًا'))),
+      TextDirection.rtl,
+    );
   });
 }

@@ -75,13 +75,14 @@ printf 'ledger sentinel\n' > "$R/.ops/LEDGER.md"
 printf 'gateway profile\n' > "$R/.agent/HTTP_ONLY.md"
 printf 'gateway index\n' > "$R/.agent/README.md"
 printf 'owner-provided file\n' > "$R/.agent/ACCESS.md"
-for f in BRIEF.md IMPLEMENTATION_STATE.md HANDOFF.md CHANGELOG.md; do printf 'template memory: %s\n' "$f" > "$R/.agent/$f"; done
+for f in BRIEF.md IMPLEMENTATION_STATE.md HANDOFF.md CHANGELOG.md implementation.md; do printf 'template memory: %s\n' "$f" > "$R/.agent/$f"; done
 cat > "$R/.agent/.template-memory" <<'MEM'
 # Template-owned memory paths; rename_app.sh removes only these when initializing app_template.
 BRIEF.md
 IMPLEMENTATION_STATE.md
 HANDOFF.md
 CHANGELOG.md
+implementation.md
 MEM
 starter_before="$(find "$R" -type f -print0 | sort -z | xargs -0 sha256sum | sha256sum)"
 must_fail "empty label rejected" bash -c 'cd "$1" && bash tool/rename_app.sh other_app "   "' _ "$R"
@@ -109,6 +110,7 @@ must_fail "template brief removed once" test -e "$R/.agent/BRIEF.md"
 must_fail "template state removed once" test -e "$R/.agent/IMPLEMENTATION_STATE.md"
 must_fail "template handoff removed once" test -e "$R/.agent/HANDOFF.md"
 must_fail "template changelog removed once" test -e "$R/.agent/CHANGELOG.md"
+must_fail "template inventory removed once" test -e "$R/.agent/implementation.md"
 must_fail "template memory marker removed" test -e "$R/.agent/.template-memory"
 printf 'later agent-owned handoff\n' > "$R/.agent/HANDOFF.md"
 (cd "$R" && bash tool/rename_app.sh my_app "عدّادي" --org com.example)

@@ -60,7 +60,7 @@ if [ "$old" = "app_template" ] && [ -f .agent/.template-memory ]; then
   while IFS= read -r memory_file || [ -n "$memory_file" ]; do
     case "$memory_file" in
       ''|\#*) continue ;;
-      BRIEF.md|IMPLEMENTATION_STATE.md|HANDOFF.md|CHANGELOG.md) ;;
+      BRIEF.md|IMPLEMENTATION_STATE.md|HANDOFF.md|CHANGELOG.md|implementation.md) ;;
       *) echo "unsupported template-memory entry: $memory_file"; exit 1 ;;
     esac
   done < .agent/.template-memory
@@ -93,7 +93,7 @@ if [ "$old" = "app_template" ] && [ -f .agent/.template-memory ]; then
   while IFS= read -r memory_file || [ -n "$memory_file" ]; do
     case "$memory_file" in
       ''|\#*) continue ;;
-      BRIEF.md|IMPLEMENTATION_STATE.md|HANDOFF.md|CHANGELOG.md) rm -f ".agent/$memory_file" ;;
+      BRIEF.md|IMPLEMENTATION_STATE.md|HANDOFF.md|CHANGELOG.md|implementation.md) rm -f ".agent/$memory_file" ;;
     esac
   done < .agent/.template-memory
   rm -f .agent/.template-memory

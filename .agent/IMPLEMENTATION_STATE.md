@@ -1,0 +1,22 @@
+# Implementation State — Flutter App Template
+
+This is starter state for the template repository, not a report about an owner-defined application. A generated app must replace it with app-specific state after receiving its brief. Do not infer a product plan from this file.
+
+## Template baseline
+- Repository role: reusable Flutter/Android starter template.
+- App-specific product brief: not provided in this template.
+- App identity: `app_template` is a placeholder; a generated app selects its identity before its first APK build or installation.
+- Optional Ops is not the default for new apps or single-agent work.
+
+## Session checkpoint — 2026-12-15, continued 2026-12-16
+- Feature branch: `agent/ops-optional-language`; code and handoff checkpoint `886cbd9a0bae5a9b633775781b6a0f640c498fe4`. Template PR [#21](https://github.com/moamenessamseja-web/Flutter-App-Template/pull/21) is open against `main`; the owner reviews and merges. This work does not merge to `main`.
+- The template changes make Ops opt-in, keep generated plans free of preassigned T-01/T-02 tasks, preserve app data and later-created `.agent/` files during initialization, and replace mutable `AppLanguage.code` with an app-owned language controller and persisted Arabic/English selection.
+- Lockfile workflow [run 49460724219](https://github.com/moamenessamseja-web/Flutter-App-Template/actions/runs/49460724219) succeeded at source SHA `c3b311bb65de6876f70b9812f77fe6593dba0502`; it created bot commit `35b61346fd2add704051fac7d8f25a9848ae65de` containing `pubspec.lock` and `shared_preferences 2.5.6`.
+- Regression evidence from the pre-fix checkpoint: [Build APK run 49457327989](https://github.com/moamenessamseja-web/Flutter-App-Template/actions/runs/49457327989) failed at SHA `9256b90c7638d7bcb796a841f0a05eb56214002b` on the expected mounted-language RED test: changing mutable `AppLanguage.code` did not update the visible text. This is not a failure of the new implementation and is not a green build.
+- Local verification on 2026-12-15: `tool/ci_android_selftest.sh` 42/42; gateway `fixtures/ops/run_tests.sh` 46/46; Dart bracket/YAML sanity and `git diff --check` passed. The completed local suites have not been repeated absent a relevant code change.
+- Template PR CI passed all 3 checks on code/handoff SHA `886cbd9a0bae5a9b633775781b6a0f640c498fe4`: [Build APK run 49738633451](https://github.com/moamenessamseja-web/Flutter-App-Template/actions/runs/49738633451) (analyze, tests, APK build and artifact upload succeeded), [Script check run 49738632799](https://github.com/moamenessamseja-web/Flutter-App-Template/actions/runs/49738632799), and the method/audit check. The corresponding gateway PR [#35](https://github.com/moamenessamseja-web/Flutter-Android-Build/pull/35) passed all 9 checks on SHA `74a842f599d4904f41b4fabb85034219e55a411e`: [Drift check 49739254504](https://github.com/moamenessamseja-web/Flutter-Android-Build/actions/runs/49739254504), [Ops self-test 49739254517](https://github.com/moamenessamseja-web/Flutter-Android-Build/actions/runs/49739254517), and [Smoke test 49739254613](https://github.com/moamenessamseja-web/Flutter-Android-Build/actions/runs/49739254613). These runs include Android analyze/tests and APK builds; they are CI evidence, not owner-device verification.
+
+## Not verified / next
+- No app has been installed or exercised on the owner's device. Neither PR has been merged, and no release/tag is claimed.
+- This status/handoff update is documentation-only and advances the PR head. Re-check GitHub Actions on the exact current `head_sha` of PR #21 and PR #35 before making any final CI claim; keep both PRs open and unmerged for owner review.
+- Do not repeat completed local suites unless code changes or CI identifies a failure.

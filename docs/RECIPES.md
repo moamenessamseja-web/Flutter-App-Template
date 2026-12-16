@@ -36,21 +36,23 @@ schedule at an absolute moment; re-arm on every save / setting change / app star
 preference and OS permission are separate; a notification failure must never fail a saved action.
 
 ## 4. Language switch
-Strings table (this template). To switch live without inventing a state framework: one `ValueNotifier<String>` at the root.
-The store sets `AppLanguage.code` FIRST, then the notifier; the root rebuilds `MaterialApp.locale` from it:
+Language choice belongs to this app, never to a mutable process-wide `AppLanguage.code`. `AppLanguage` is an immutable enum;
+`LanguageController` reads and writes through `KeyValueStorage`, and `SharedPreferencesStorage` is the device adapter. `main()` loads the
+stored preference before `runApp`; `App` rebuilds `MaterialApp.locale` from the controller and `S.of(context)` resolves text through
+`Localizations`. `GlobalWidgetsLocalizations` supplies RTL for Arabic and LTR for English.
+
+When a user selects a language, write the `app.language` preference first and notify listeners only after the write succeeds. If writing
+fails, keep the previous language and show a localized error; never show a success state. Unknown stored codes fall back to the explicit
+default (Arabic). Example startup:
 ```dart
-// lib/ui/language_scope.dart (or next to the store)
-final language = ValueNotifier<String>(AppLanguage.code);
-// when the user picks a language: AppLanguage.code = v; language.value = v;  // set BEFORE notifying
-// root widget:
-ValueListenableBuilder<String>(
-  valueListenable: language,
-  builder: (_, code, __) => MaterialApp(locale: Locale(code), /* ... */ home: const Home()),
-)
+final controller = LanguageController(storage: SharedPreferencesStorage());
+await controller.load();
+runApp(App(languageController: controller));
 ```
-Widgets keep reading `S.x` (non-const); only the root rebuilds. Do not add a second source of truth for the language.
-Numbers and dates stay Latin and are wrapped in left-to-right runs inside Arabic text. When adding the second language late, the
-removal of `const` from every widget that uses `S.x` can be automated (addadi LESSONS L8).
+
+The selector changes this app only; it must not mutate Android's device-wide language or another app's setting. On Android versions with
+per-app language settings, use that app's supported integration only when available. For existing apps such as Facebook or MANUS, use their
+official in-app language preference. Numbers and dates stay Latin and are wrapped in left-to-right runs inside Arabic text.
 
 ## 5. Flutter APIs avoided on purpose (CI feedback is slow, Flutter changes fast)
 No component themes in `ThemeData` (`CardTheme`/`AppBarTheme`/`InputDecorationTheme` changed types across versions); `ColorScheme(...)`

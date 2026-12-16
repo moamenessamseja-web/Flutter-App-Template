@@ -1,0 +1,20 @@
+# Handoff — Template feature branch
+
+## Current trust point
+- Branch: `agent/ops-optional-language`; code/CI checkpoint: `886cbd9a0bae5a9b633775781b6a0f640c498fe4`.
+- Template PR [#21](https://github.com/moamenessamseja-web/Flutter-App-Template/pull/21) is open against `main`; leave it unmerged for the owner.
+- Lockfile workflow [49460724219](https://github.com/moamenessamseja-web/Flutter-App-Template/actions/runs/49460724219) succeeded and added `pubspec.lock` with `shared_preferences 2.5.6`.
+- Do **not** treat the earlier failed Build APK run [49457327989](https://github.com/moamenessamseja-web/Flutter-App-Template/actions/runs/49457327989) at `9256b90c7638d7bcb796a841f0a05eb56214002b` as a failure of the implementation: it was the expected RED regression checkpoint for the old mutable language state.
+
+## What is in the branch
+- Ops is optional; template initialization preserves existing app data and later agent memory and removes only marked starter memory once.
+- Language selection is app-owned, Arabic/English, reactive while mounted, and persisted before the UI is notified; a failed write keeps the previous selection.
+- Gateway plan/task initialization no longer seeds a ready task in a new app.
+
+## Verification boundary and next action
+- Local shell fixtures: template 42/42 and gateway 46/46; these completed suites were not repeated without a relevant code change.
+- Template PR CI passed all 3 checks on `886cbd9a0bae5a9b633775781b6a0f640c498fe4`: [Build APK 49738633451](https://github.com/moamenessamseja-web/Flutter-App-Template/actions/runs/49738633451) succeeded through analyze, tests, APK build and artifact upload; [Script check 49738632799](https://github.com/moamenessamseja-web/Flutter-App-Template/actions/runs/49738632799) and method/audit passed.
+- Gateway PR [#35](https://github.com/moamenessamseja-web/Flutter-Android-Build/pull/35) passed all 9 checks at SHA `74a842f599d4904f41b4fabb85034219e55a411e`, including Drift check, Ops self-test, and Smoke test. See the implementation state for run links.
+- These are GitHub CI results; no owner-device install/test is claimed. A documentation-only state update advances the PR heads, so verify Actions against the exact current PR `head_sha` before reporting final status.
+
+Keep the feature branch and both PRs available for owner review. Do not repeat the completed local suites unless code changes or CI identifies a failure; do not merge.

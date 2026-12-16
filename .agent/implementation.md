@@ -4,7 +4,7 @@ This file describes the reusable template only; generated applications must repl
 
 | Item | Status | Evidence / boundary |
 |---|---|---|
-| App identity bootstrap and non-destructive re-initialization | Implemented, not yet verified | Shell self-test must be rerun after the current memory-manifest change; GitHub Actions is the final judge. |
-| Optional Ops and removal of sample task queue | Implemented, not yet verified | Local shell self-test passed before the current language work; no PR CI has run for the branch. |
-| Per-app Arabic/English language selection and persisted preference | Implemented, not yet verified | New behavior and storage tests are awaiting the pinned Flutter CI run; not device-tested. |
-| New-app agent entry path through the Flutter gateway | Implemented, not yet verified | Gateway documentation is being updated on its separate feature branch; no PR or merge yet. |
+| App identity bootstrap and non-destructive re-initialization | Implemented, not yet verified | Local template self-test covers data and memory preservation (42/42); Build APK CI on the final branch is pending. |
+| Optional Ops and removal of sample task queue | Implemented, not yet verified | Template and gateway local fixtures pass (42/42 and 46/46); there is no green PR CI for this wave yet. |
+| Per-app Arabic/English language selection and persisted preference | Implemented, not yet verified | Controller, localization, and failure-path tests are added; Lockfile workflow succeeded; Flutter tests/analysis/build and device check remain pending. |
+| New-app agent entry path through the Flutter gateway | Implemented, not yet verified | Startup, brief, memory, feature-branch, PR, and optional-Ops guidance is documented on the gateway branch; PR CI remains pending. |

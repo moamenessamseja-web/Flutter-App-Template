@@ -94,7 +94,7 @@
 
 - [x] **الخطوة 5: حدّث `pubspec.lock` من GitHub Actions** — أضف caller لـworkflow القفل المثبت على Flutter `3.47.9` وgateway `v1.1.1`؛ شغّله على فرع الميزة قبل PR، ثم أعد قراءة SHA.
 
-- [ ] **الخطوة 6: شغّل اختبارات Dart/Flutter كاملة في CI** — المتوقع أن يغطي التحليل والاختبارات وتشغيل widget ثم بناء APK، مع الحفاظ على التحقق المحلي المتاح دون ادعاء وجود Flutter SDK محلي.
+- [x] **الخطوة 6: شغّل اختبارات Dart/Flutter كاملة في CI** — PR القالب #21 شغّل التحليل والاختبارات وبناء APK ورفع الـartifact بنجاح على SHA `886cbd9a0bae5a9b633775781b6a0f640c498fe4`؛ لا ادعاء بتحقق جهاز.
 
 ### المهمة 4: سياسة اللغة في البوابة لأي تطبيق Flutter/Android
 
@@ -112,16 +112,18 @@
 
 - [x] تحقق من YAML، تماثل قالب workflow الاختياري بين البوابة والقالب، نظافة diff، عدم وجود PATs، وحماية T-02 من READY في مولّد Ops.
 
-- [ ] افتح PR مستقلًا لكل مستودع بعد دفع الفرع بمصادقة GitHub المهيأة. قارن `head_sha` مع SHA الذي بنى CI؛ اقرأ فشل CI الفعلي إن حدث.
+- [x] افتح PR مستقلًا لكل مستودع بعد دفع الفرع بمصادقة GitHub المهيأة. قارن `head_sha` مع SHA الذي بنى CI؛ اقرأ فشل Drift الفعلي وأصلح مقارنة فرع القالب قبل اعتماد النتيجة الخضراء.
 
 - [x] حدّث ذاكرة `Flutter-App-Template` في commit هذا العمل. البوابة المركزية تبقى بلا ذاكرة تطبيق؛ حدّث `docs/STATUS.md` و`docs/BACKLOG.md` بدل اختراع حالة تطبيق فيها.
 
-- [ ] لا تدمج PRs ولا تدّعِ تجربة على جهاز المالك. صِف مستوى التحقق ورابط كل PR والـbuild وما بقي غير متحقق.
+- [x] لا تدمج PRs ولا تدّعِ تجربة على جهاز المالك. صِف مستوى التحقق ورابط كل PR والـbuild وما بقي غير متحقق.
 
 ## سجل التنفيذ الفعلي — 2026-12-15/16
 
-- الفروع: القالب عند `35b61346fd2add704051fac7d8f25a9848ae65de` بعد commit البوت للـlockfile؛ البوابة عند `5c155df1893b0d6a139dee67922886793a1503be` قبل تحديث ذاكرة الحالة.
-- الفحوص المحلية التي أُعيدت: self-test القالب **42/42**، self-test البوابة **46/46**، وفحص Dart bracket/YAML و`git diff --check` نجحت. لم يُشغّل `pure_dart_tests.py` ولا `flutter test` أو analyzer أو APK؛ لا يوجد Flutter/Dart SDK محلي.
+- الفروع وPRs المفتوحة: القالب [PR #21](https://github.com/moamenessamseja-web/Flutter-App-Template/pull/21)؛ البوابة [PR #35](https://github.com/moamenessamseja-web/Flutter-Android-Build/pull/35). نجح CI للقالب على SHA `886cbd9a0bae5a9b633775781b6a0f640c498fe4` وللبوابة على SHA `74a842f599d4904f41b4fabb85034219e55a411e`؛ كلا الـPRs بلا دمج.
+- الفحوص المحلية: self-test القالب **42/42** وfixture suite البوابة **46/46**؛ فحوص Dart bracket/YAML و`git diff --check` نجحت. لم يُشغّل `pure_dart_tests.py` محليًا؛ لا يوجد Flutter/Dart SDK محلي.
 - Lockfile workflow [49460724219](https://github.com/moamenessamseja-web/Flutter-App-Template/actions/runs/49460724219) نجح على source SHA `c3b311bb65de6876f70b9812f77fe6593dba0502` وأنشأ commit البوت `35b61346fd2add704051fac7d8f25a9848ae65de`.
 - تشغيل RED السابق [49457327989](https://github.com/moamenessamseja-web/Flutter-App-Template/actions/runs/49457327989) على `9256b90c7638d7bcb796a841f0a05eb56214002b` كشف عدم تفاعلية `AppLanguage.code` كما كان متوقعًا؛ ليس تحققًا أخضر ولا نتيجة للكود الجديد.
-- المتبقي: حفظ commits الذاكرة والحالة، فتح PR مستقل لكل مستودع، وقراءة Actions على SHA المقصود ثم تسجيل النتائج. لا تُكرر suites المحلية ما دام الكود لم يتغير؛ PR CI يحكم على الفرع النهائي. لا دمج ولا تحقق على جهاز المالك.
+- PR القالب: جميع checks الثلاثة خضراء، بينها Build APK/analyze/tests/artifact في [run 49738633451](https://github.com/moamenessamseja-web/Flutter-App-Template/actions/runs/49738633451) وScript check [49738632799](https://github.com/moamenessamseja-web/Flutter-App-Template/actions/runs/49738632799). PR البوابة: 9/9 checks خضراء، بينها Drift [49739254504](https://github.com/moamenessamseja-web/Flutter-Android-Build/actions/runs/49739254504)، Ops self-test [49739254517](https://github.com/moamenessamseja-web/Flutter-Android-Build/actions/runs/49739254517)، وSmoke [49739254613](https://github.com/moamenessamseja-web/Flutter-Android-Build/actions/runs/49739254613).
+- وُجد أن Drift يقارن فرع البوابة بـtemplate `main` بدل فرع الميزة المناظر، ثم كشف التشغيل التالي افتراض وجود `.ops/seats.json` في القالب رغم حذف ملفات Ops الافتراضية عمدًا. عولج السببان، وأصبح Drift أخضر على SHA البوابة أعلاه.
+- المتبقي: التحقق من Actions على `head_sha` الناتج عن تحديث الحالة التوثيقي الحالي. لا تُكرر suites المحلية ما دام الكود لم يتغير؛ لا دمج ولا تحقق على جهاز المالك.

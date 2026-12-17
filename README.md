@@ -23,3 +23,6 @@ Everything reusable (build workflow, agent rules, skills, scripts) lives in the 
 - Human-facing files are Arabic (`LANGUAGE_POLICY.md`); `README.md` stays the English canonical copy.
 
 License: MIT (`LICENSE`).
+
+## Release signing
+The owner's permanent certificate is pinned in `tool/signer_sha256.txt`, so every app generated from this template expects the same key. Once per new app, from a clone of the gateway: `GH_TOKEN=... python3 tools/copy_signing_secrets.py OWNER/manager-assistant-ready OWNER/APP`. Updates then install over old versions as long as the applicationId and the `build-apk.yml` file name stay unchanged. Details: gateway README section 7b.

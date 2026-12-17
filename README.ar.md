@@ -26,4 +26,4 @@
 
 ## توقيع النسخ
 
-لكل تطبيق جديد: شغّل `tools/set_signing_secrets.py` من مستودع البوابة مرة واحدة، ثم احفظ البصمة الناتجة في `tool/signer_sha256.txt`. بهذا تتثبّت كل نسخة جديدة فوق القديمة.
+لكل تطبيق جديد، مرة واحدة: `GH_TOKEN=... python3 tools/copy_signing_secrets.py moamenessamseja-web/manager-assistant-ready moamenessamseja-web/<اسم-التطبيق>` من مستودع البوابة (أو اطلبها من الوكيل). بصمة المفتاح الدائم مثبّتة بالفعل في `tool/signer_sha256.txt`، فكل نسخة جديدة تتثبّت فوق القديمة بشرط عدم تغيير معرّف التطبيق ولا اسم ملف `build-apk.yml`.

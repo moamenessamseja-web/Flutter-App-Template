@@ -20,3 +20,8 @@ This is starter state for the template repository, not a report about an owner-d
 - No app has been installed or exercised on the owner's device. Neither PR has been merged, and no release/tag is claimed.
 - This status/handoff update is documentation-only and advances the PR head. Re-check GitHub Actions on the exact current `head_sha` of PR #21 and PR #35 before making any final CI claim; keep both PRs open and unmerged for owner review.
 - Do not repeat completed local suites unless code changes or CI identifies a failure.
+
+## 2026-12-17 — release signing (branch `agent/release-signing`)
+- Added: caller passes the four ANDROID_* secrets; gateway pinned to the matching branch commit. CI result: see the PR checks.
+- Not done: owner keystore never opened (password not supplied), no secrets set, no `tool/signer_sha256.txt`, no device update test.
+- Next: owner supplies the password; set secrets; commit the fingerprint; build twice; owner installs one over the other.

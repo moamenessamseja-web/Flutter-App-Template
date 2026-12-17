@@ -19,3 +19,4 @@ coverage/
 
 # android/ is deliberately NOT ignored: it is absent by default (CI generates it).
 # If you commit it once (native path), that is a decision — see AGENTS.md.
+*.p12

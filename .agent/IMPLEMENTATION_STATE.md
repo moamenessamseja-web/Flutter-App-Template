@@ -25,3 +25,12 @@ This is starter state for the template repository, not a report about an owner-d
 - Added: caller passes the four ANDROID_* secrets; gateway pinned to the matching branch commit. CI result: see the PR checks.
 - Not done: owner keystore never opened (password not supplied), no secrets set, no `tool/signer_sha256.txt`, no device update test.
 - Next: owner supplies the password; set secrets; commit the fingerprint; build twice; owner installs one over the other.
+
+## 2026-12-17 — private Release signing and ARM-only APKs
+- Feature branch: `agent/release-signing-arm-apks`; template PR [#23](https://github.com/moamenessamseja-web/Flutter-App-Template/pull/23) is open against `main`. Gateway implementation is in PR [#37](https://github.com/moamenessamseja-web/Flutter-Android-Build/pull/37).
+- The caller now pins the gateway's private-signing workflow. The gateway is designed to require the app's PKCS12 Release keystore and pinned `tool/signer_sha256.txt` on non-PR Release builds. A PR without configured secrets may build with the shared public Debug key for CI only.
+- The gateway build is configured to emit exactly two ABI-split APKs: `arm64-v8a` and `armeabi-v7a`; it excludes `x86_64` and FAT APKs. Each filename includes version and build number.
+- Added `tools/create_release_keystore.py` in the gateway. It creates/reuses one PKCS12 key outside Git, uploads the four Actions secrets to a target app repo, and writes the signer fingerprint locally for the owner to commit.
+- Not verified yet: PR CI for either PR; creation of the permanent private key; GitHub Actions secrets; the app's `tool/signer_sha256.txt`; APK artifact inspection; device installation/update.
+- The supplied old signer SHA-256 is the public fixed Debug certificate in the current gateway. A private Release certificate will differ; an installed app using the old Debug certificate must be uninstalled once before its first private Release install. Local app data is lost.
+- Next: verify both PRs against their exact head SHAs; provision one permanent key in the template repo using the gateway helper; commit the fingerprint; use that same keystore path for every future app; then verify two consecutive Release builds and install an update on-device.

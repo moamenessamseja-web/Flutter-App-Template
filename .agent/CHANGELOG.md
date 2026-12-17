@@ -14,3 +14,16 @@ This file records actual changes on the template branch; it does not claim a pro
 - Added: caller passes the four ANDROID_* secrets; gateway pinned to the matching branch commit. CI result: see the PR checks.
 - Not done: owner keystore never opened (password not supplied), no secrets set, no `tool/signer_sha256.txt`, no device update test.
 - Next: owner supplies the password; set secrets; commit the fingerprint; build twice; owner installs one over the other.
+
+## 2026-12-17 — private Release signing and compact ARM APKs (PR #23; not merged)
+- Updated the template caller to use the gateway's private Release signing enforcement.
+- Gateway build output is configured for exactly two ARM ABIs (`arm64-v8a`, `armeabi-v7a`) with version/build-number filenames; x86_64 and universal/FAT APKs are excluded.
+- Added a gateway helper to create/reuse one permanent PKCS12 key, provision GitHub Actions secrets per app repository, and write the pinned certificate fingerprint locally.
+- Template PR [#23](https://github.com/moamenessamseja-web/Flutter-App-Template/pull/23) and gateway PR [#37](https://github.com/moamenessamseja-web/Flutter-Android-Build/pull/37) are open. CI and private-key provisioning are not yet verified. No device test is claimed.
+
+## 2026-12-17 — PR CI verification
+- Template PR #23 Build APK run [50030458883](https://github.com/moamenessamseja-web/Flutter-App-Template/actions/runs/50030458883) passed agent audit, analyze, tests, two-ABI APK build, signer guard, and artifact upload at SHA `a98370c6831bbfbfd3be2b18541ecfeac17f5d0c`.
+- Artifact contains `app-arm64-v8a-v1.0.0-build1-release.apk` (16 MB) and `app-armeabi-v7a-v1.0.0-build1-release.apk` (14 MB). This PR build used the public Debug key as a CI-only fallback; private Release signing and device installation remain unverified.
+
+## 2026-12-17 — retire old Debug signer in template
+- Set `fixed_debug_keystore: false` in both gateway and app-template callers; the gateway default is now false. The old shared Debug signer is no longer used by new template app builds. It remains only as an explicit legacy opt-in and in its smoke-test assertion.

@@ -28,7 +28,7 @@ This is starter state for the template repository, not a report about an owner-d
 
 ## 2026-12-17 — private Release signing and ARM-only APKs
 - Feature branch: `agent/release-signing-arm-apks`; template PR [#23](https://github.com/moamenessamseja-web/Flutter-App-Template/pull/23) is open against `main`. Gateway implementation is in PR [#37](https://github.com/moamenessamseja-web/Flutter-Android-Build/pull/37).
-- The caller now pins the gateway's private-signing workflow. The gateway is designed to require the app's PKCS12 Release keystore and pinned `tool/signer_sha256.txt` on non-PR Release builds. A PR without configured secrets may build with the shared public Debug key for CI only.
+- The caller now pins the gateway's private-signing workflow and sets `fixed_debug_keystore: false`, retiring the old shared Debug signer from template app builds. The gateway requires the app's PKCS12 Release keystore and pinned `tool/signer_sha256.txt` on non-PR Release builds. A PR without secrets may build with the runner-generated Debug key for CI only.
 - The gateway build is configured to emit exactly two ABI-split APKs: `arm64-v8a` and `armeabi-v7a`; it excludes `x86_64` and FAT APKs. Each filename includes version and build number.
 - Added `tools/create_release_keystore.py` in the gateway. It creates/reuses one PKCS12 key outside Git, uploads the four Actions secrets to a target app repo, and writes the signer fingerprint locally for the owner to commit.
 - Not verified yet: PR CI for either PR; creation of the permanent private key; GitHub Actions secrets; the app's `tool/signer_sha256.txt`; APK artifact inspection; device installation/update.
@@ -40,3 +40,7 @@ This is starter state for the template repository, not a report about an owner-d
 - The run used gateway workflow commit `a4d9b4fa647839c9ca1c958cd9a6fd0547aa8f83`. It produced exactly two ARM APKs: `app-arm64-v8a-v1.0.0-build1-release.apk` (16 MB, SHA-256 `02e63206e8eb97ce509264b5658c1229ac930a3a6c737cecc0fb6d815d3f40ad`) and `app-armeabi-v7a-v1.0.0-build1-release.apk` (14 MB, SHA-256 `59880ef3bebd13a50619dff8e964a8b21a0cae488eb8609703fba6577b16a9c6`). Artifact `android-apk` was uploaded (15,333,200 bytes).
 - This was a PR-only Debug-key fallback, not a private Release signature. The reported signer is the shared public Debug fingerprint `136966601854d1bd1397841d7d5ef10f1145bd8ac71c49f8ac6812857f136233`. No permanent private key, per-repo Actions secrets, or pinned Release signer has been provisioned.
 - Not verified: private Release signing, consecutive versionCode/signer continuity with the permanent key, installation/update on the owner's device. Do not install this PR artifact as a production Release update.
+
+## 2026-12-17 — old Debug signer retired from template caller
+- Gateway input `fixed_debug_keystore` now defaults to false; both the gateway's ready caller and the app template explicitly set it to false. The old fingerprint remains only for opt-in legacy callers and a gateway smoke-test case, not for new template app builds.
+- The already-verified PR artifact from run 50030458883 predates this opt-out and was signed by the old shared Debug key. It remains CI-only and must not be installed as a production update. The next template build will use the runner-generated Debug key for PR fallback, or the private Release key after provisioning.

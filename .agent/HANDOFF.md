@@ -5,7 +5,7 @@
 - Template PR [#23](https://github.com/moamenessamseja-web/Flutter-App-Template/pull/23); gateway PR [#37](https://github.com/moamenessamseja-web/Flutter-Android-Build/pull/37). Both are open and unmerged.
 - Template caller pins gateway workflow commit `a4d9b4fa647839c9ca1c958cd9a6fd0547aa8f83`.
 - Template PR CI passed: [Build APK run 50030458883](https://github.com/moamenessamseja-web/Flutter-App-Template/actions/runs/50030458883) at SHA `a98370c6831bbfbfd3be2b18541ecfeac17f5d0c`; method audit, analyze, tests, two-ABI build, signer guard, and artifact upload succeeded.
-- The uploaded APKs are PR-only Debug-key signed (16 MB arm64-v8a, 14 MB armeabi-v7a); do NOT install them as a production Release update. No permanent private key, secrets, or signer pin exists yet.
+- The uploaded APKs from that run were signed by the old shared Debug key (16 MB arm64-v8a, 14 MB armeabi-v7a); do NOT install them as a production Release update. The latest caller revision now sets `fixed_debug_keystore: false`, so new PR builds no longer use that old signer. No permanent private key, secrets, or signer pin exists yet.
 - Build target: exactly `arm64-v8a` + `armeabi-v7a`, no x86_64/FAT; filenames include version/build.
 - Next: gateway smoke test must pass; provision the permanent PKCS12 key and secrets; commit `tool/signer_sha256.txt`; rebuild and verify signer stability; then owner tests update install on device.
 - Important: the old fingerprint is the shared public Debug key. Switching an installed app from it to the new private Release key requires one uninstall and loses local data.
@@ -34,3 +34,4 @@ Keep the feature branch and both PRs available for owner review. Do not repeat t
 - Added: caller passes the four ANDROID_* secrets; gateway pinned to the matching branch commit. CI result: see the PR checks.
 - Not done: owner keystore never opened (password not supplied), no secrets set, no `tool/signer_sha256.txt`, no device update test.
 - Next: owner supplies the password; set secrets; commit the fingerprint; build twice; owner installs one over the other.
+- Old Debug signer retirement is encoded in the latest caller revision: `fixed_debug_keystore: false`; the old key remains opt-in only in the gateway for legacy callers.

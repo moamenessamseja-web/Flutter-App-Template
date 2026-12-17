@@ -24,3 +24,6 @@ This file records actual changes on the template branch; it does not claim a pro
 ## 2026-12-17 — PR CI verification
 - Template PR #23 Build APK run [50030458883](https://github.com/moamenessamseja-web/Flutter-App-Template/actions/runs/50030458883) passed agent audit, analyze, tests, two-ABI APK build, signer guard, and artifact upload at SHA `a98370c6831bbfbfd3be2b18541ecfeac17f5d0c`.
 - Artifact contains `app-arm64-v8a-v1.0.0-build1-release.apk` (16 MB) and `app-armeabi-v7a-v1.0.0-build1-release.apk` (14 MB). This PR build used the public Debug key as a CI-only fallback; private Release signing and device installation remain unverified.
+
+## 2026-12-17 — retire old Debug signer in template
+- Set `fixed_debug_keystore: false` in both gateway and app-template callers; the gateway default is now false. The old shared Debug signer is no longer used by new template app builds. It remains only as an explicit legacy opt-in and in its smoke-test assertion.

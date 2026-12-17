@@ -3,7 +3,7 @@
 ## Current task — release signing and ARM APKs (2026-12-17)
 - Branch: `agent/release-signing-arm-apks`.
 - Template PR [#23](https://github.com/moamenessamseja-web/Flutter-App-Template/pull/23); gateway PR [#37](https://github.com/moamenessamseja-web/Flutter-Android-Build/pull/37). Both are open and unmerged.
-- Template caller pins gateway workflow commit `63b0b232e5903847427e8d6dbe962f8c882a643c`.
+- Template caller pins gateway workflow commit `a4d9b4fa647839c9ca1c958cd9a6fd0547aa8f83`.
 - CI is pending. No private keystore, Actions secrets, signer pin, or device test exists yet.
 - Build target: exactly `arm64-v8a` + `armeabi-v7a`, no x86_64/FAT; filenames include version/build.
 - Next: check PR runs; provision the permanent PKCS12 key and secrets; commit `tool/signer_sha256.txt`; rebuild and verify signer stability; then owner tests update install on device.

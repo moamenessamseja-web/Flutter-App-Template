@@ -14,3 +14,10 @@ This file records actual changes on the template branch; it does not claim a pro
 - Added: caller passes the four ANDROID_* secrets; gateway pinned to the matching branch commit. CI result: see the PR checks.
 - Not done: owner keystore never opened (password not supplied), no secrets set, no `tool/signer_sha256.txt`, no device update test.
 - Next: owner supplies the password; set secrets; commit the fingerprint; build twice; owner installs one over the other.
+
+## 2026-12-17 — private Release signing and compact ARM APKs (PR #23; not merged)
+- Updated the template caller to use the gateway's private Release signing enforcement.
+- Gateway build output is configured for exactly two ARM ABIs (`arm64-v8a`, `armeabi-v7a`) with version/build-number filenames; x86_64 and universal/FAT APKs are excluded.
+- Added a gateway helper to create/reuse one permanent PKCS12 key, provision GitHub Actions secrets per app repository, and write the pinned certificate fingerprint locally.
+- Template PR [#23](https://github.com/moamenessamseja-web/Flutter-App-Template/pull/23) and gateway PR [#37](https://github.com/moamenessamseja-web/Flutter-Android-Build/pull/37) are open. CI and private-key provisioning are not yet verified. No device test is claimed.
+

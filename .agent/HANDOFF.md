@@ -3,7 +3,7 @@
 ## Current task — release signing and ARM APKs (2026-12-17)
 - Branch: `agent/release-signing-arm-apks`.
 - Template PR [#23](https://github.com/moamenessamseja-web/Flutter-App-Template/pull/23); gateway PR [#37](https://github.com/moamenessamseja-web/Flutter-Android-Build/pull/37). Both are open and unmerged.
-- Template caller pins gateway workflow commit `a4d9b4fa647839c9ca1c958cd9a6fd0547aa8f83`.
+- Template caller pins gateway workflow commit `69937e8a9ad9b920cacf221b4c1b1413e6177919`.
 - Template PR CI passed: [Build APK run 50030458883](https://github.com/moamenessamseja-web/Flutter-App-Template/actions/runs/50030458883) at SHA `a98370c6831bbfbfd3be2b18541ecfeac17f5d0c`; method audit, analyze, tests, two-ABI build, signer guard, and artifact upload succeeded.
 - The uploaded APKs from that run were signed by the old shared Debug key (16 MB arm64-v8a, 14 MB armeabi-v7a); do NOT install them as a production Release update. The latest caller revision now sets `fixed_debug_keystore: false`, so new PR builds no longer use that old signer. No permanent private key, secrets, or signer pin exists yet.
 - Build target: exactly `arm64-v8a` + `armeabi-v7a`, no x86_64/FAT; filenames include version/build.

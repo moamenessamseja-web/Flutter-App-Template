@@ -18,3 +18,8 @@
 - These are GitHub CI results; no owner-device install/test is claimed. A documentation-only state update advances the PR heads, so verify Actions against the exact current PR `head_sha` before reporting final status.
 
 Keep the feature branch and both PRs available for owner review. Do not repeat the completed local suites unless code changes or CI identifies a failure; do not merge.
+
+## 2026-12-17 — release signing (branch `agent/release-signing`)
+- Added: caller passes the four ANDROID_* secrets; gateway pinned to the matching branch commit. CI result: see the PR checks.
+- Not done: owner keystore never opened (password not supplied), no secrets set, no `tool/signer_sha256.txt`, no device update test.
+- Next: owner supplies the password; set secrets; commit the fingerprint; build twice; owner installs one over the other.

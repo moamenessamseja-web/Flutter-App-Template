@@ -27,3 +27,7 @@ This file records actual changes on the template branch; it does not claim a pro
 
 ## 2026-12-17 — retire old Debug signer in template
 - Set `fixed_debug_keystore: false` in both gateway and app-template callers; the gateway default is now false. The old shared Debug signer is no longer used by new template app builds. It remains only as an explicit legacy opt-in and in its smoke-test assertion.
+
+## 2026-12-17 — permanent release key (branch `agent/signing-provision`, not merged)
+- Pinned the owner's certificate in `tool/signer_sha256.txt`; set the four signing secrets on this repository.
+- Caller pins gateway `1183ada`; docs now describe one provisioning command for new apps.

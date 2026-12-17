@@ -39,4 +39,6 @@ You cannot run the gate scripts in that mode; HTTP_ONLY.md defines the API equiv
 This template does not ship `.ops/` task cards or an Ops CI workflow. Ops is an optional coordination layer, not a prerequisite for app work or pull requests. If the owner chooses to use it in a generated app, add and configure the desired `.ops/` state and workflow explicitly; do not assume an Ops task card, ledger, seat, or contract gate exists. The regular Build APK workflow (including its pull-request method check) and Script check remain independent of Ops.
 
 ## Release signing
-Once per new app: `GH_TOKEN=... KS_PASS=... python3 $GW/tools/set_signing_secrets.py <owner>/<repo> <keystore.p12>`, then commit the printed fingerprint to `tool/signer_sha256.txt`. Ask the owner for the keystore and password; never commit or print either. Never change the key or applicationId of an installed app.
+The permanent key is already chosen and its certificate is pinned in `tool/signer_sha256.txt` (inherited by every generated app). Once per new app, before the first build on `main`:
+`GH_TOKEN=... python3 $GW/tools/copy_signing_secrets.py moamenessamseja-web/manager-assistant-ready moamenessamseja-web/<app>`
+Only the token is needed: the key moves sealed between the two repositories. Do not generate a new key, do not edit the pin, do not change applicationId or rename `build-apk.yml` after the first install. Gateway README section 7b has the recovery path from the `.p12` backup.

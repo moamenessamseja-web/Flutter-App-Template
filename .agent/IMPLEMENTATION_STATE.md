@@ -44,3 +44,10 @@ This is starter state for the template repository, not a report about an owner-d
 ## 2026-12-17 — old Debug signer retired from template caller
 - Gateway input `fixed_debug_keystore` now defaults to false; both the gateway's ready caller and the app template explicitly set it to false. The old fingerprint remains only for opt-in legacy callers and a gateway smoke-test case, not for new template app builds.
 - The already-verified PR artifact from run 50030458883 predates this opt-out and was signed by the old shared Debug key. It remains CI-only and must not be installed as a production update. The next template build will use the runner-generated Debug key for PR fallback, or the private Release key after provisioning.
+
+## 2026-12-17 — permanent key provisioned (branch `agent/signing-provision`)
+- Correction of the sections above: PR #23 and gateway PR #37 were merged; the `main` build at `7c537f2` (run 50036408617) failed because no signing secrets existed.
+- Decision (owner allowed reusing it): the template uses the same certificate as `manager-assistant-ready`, SHA-256 `810e157600d8b4f8f9465f05398e9283fc0fd83dcc2a758cdd7cfedf328881b5`.
+- The four Actions secrets were copied sealed (no plaintext left GitHub) with gateway `tools/copy_signing_secrets.py`; the temporary branch and run in the source repository were deleted.
+- Added `tool/signer_sha256.txt`; caller now pins gateway commit `1183ada644af816ec745752db577b7ef06161d1e`, which also reports each APK's versionCode.
+- Not verified at the time of this entry: CI signer and versionCode on this branch, install-over-install on the phone.

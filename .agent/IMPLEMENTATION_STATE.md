@@ -51,3 +51,5 @@ This is starter state for the template repository, not a report about an owner-d
 - The four Actions secrets were copied sealed (no plaintext left GitHub) with gateway `tools/copy_signing_secrets.py`; the temporary branch and run in the source repository were deleted.
 - Added `tool/signer_sha256.txt`; caller now pins gateway commit `1183ada644af816ec745752db577b7ef06161d1e`, which also reports each APK's versionCode.
 - Not verified at the time of this entry: CI signer and versionCode on this branch, install-over-install on the phone.
+- CI evidence at `bb40a9e`: build 72 ([run 50051351847](https://github.com/moamenessamseja-web/Flutter-App-Template/actions/runs/50051351847)) and build 73 ([run 50052042636](https://github.com/moamenessamseja-web/Flutter-App-Template/actions/runs/50052042636)) are both signed with `810e1576…81b5`; arm64 versionCode 2072 then 2073 (armv7 1072, 1073). Gateway PR #38 Smoke test and Drift check passed at `57db9b4`.
+- Still not verified: install build 73 over build 72 on the owner's phone.

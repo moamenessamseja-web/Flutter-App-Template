@@ -42,3 +42,6 @@ This template does not ship `.ops/` task cards or an Ops CI workflow. Ops is an 
 The permanent key is already chosen and its certificate is pinned in `tool/signer_sha256.txt` (inherited by every generated app). Once per new app, before the first build on `main`:
 `GH_TOKEN=... python3 $GW/tools/copy_signing_secrets.py moamenessamseja-web/manager-assistant-ready moamenessamseja-web/<app>`
 Only the token is needed: the key moves sealed between the two repositories. Do not generate a new key, do not edit the pin, do not change applicationId or rename `build-apk.yml` after the first install. Gateway README section 7b has the recovery path from the `.p12` backup.
+
+## Build output and channels
+One FAT APK (`arm64-v8a` + `armeabi-v7a`) named `<app>-build-<N>.apk`; the owner decided: no date, no per-ABI files, no `x86_64`. `main` builds the `client` channel (the app users get). Every other branch and pull request builds the `test` channel: applicationId + `.dev`, label + ` (تجربة)`, file `<app>-test-build-<N>.apk`, installs next to the client app. Run the workflow by hand and pick `client` to get a client build from a branch. Both channels use the private release key, never a Debug key. versionCode is the build number + 2000 (set by the gateway; do not pass `--build-number`).

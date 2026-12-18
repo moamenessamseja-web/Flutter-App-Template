@@ -1,11 +1,10 @@
 # Handoff — Template
 
-## Release signing (2026-12-17, branch `agent/signing-provision`)
-- The permanent key is the one `manager-assistant-ready` already uses (certificate SHA-256 `810e1576…81b5`). Its four secrets were copied sealed into this repository with the gateway's `tools/copy_signing_secrets.py`; the pin is `tool/signer_sha256.txt`.
-- New app: provision once with that tool (AGENTS.md, "Release signing"). Never create a new key for it unless the owner asks.
-- CI evidence: builds 72 and 73 signed with the pin, versionCode rising. Waiting for the owner's test: install 72, then 73 over it. Merge to `main` only after the owner accepts. Merge the gateway PR with a merge commit: the caller pins a commit of its branch.
-- Until this is merged, a push to `main` fails on "Release signing is not configured" only if the secrets are removed; with the secrets in place but no pin on `main`, it fails on "Signer fingerprint is not pinned".
-- Apps installed with the old shared debug key (`136966…6233`) must be uninstalled once.
+## FAT APK and channels (2026-12-17, branch `agent/fat-apk-channels`, gateway branch of the same name)
+- Owner decisions: one FAT APK (`arm64-v8a` + `armeabi-v7a`, no `x86_64`) named `<app>-build-<N>.apk`, no date; two channels, `client` (from `main`) and `test` (`.dev` applicationId, label suffix), both release mode and signed with the permanent key (cert `810e1576…81b5`). The owner approved and delegated the remaining choices.
+- versionCode = build number + 2000: an installed split arm64 build 75 has versionCode 2075, a plain FAT number would be refused.
+- Waiting for the owner's phone test, then merge: gateway PR first (merge commit, the caller pins a commit of its branch), then this PR. Until the gateway PR is merged the pinned commit stays reachable through its branch.
+- Other apps (`be-tak`, `note--book-`, `control-room`, `cafe-manager` on `v1.1.1`; `addadi` on `v1.0.0`) are untouched.
 
 ## Earlier work (merged)
-- PR #21 (optional Ops, language selection) and PR #23 (release-signing enforcement, two ARM APKs) are merged into `main`.
+- Permanent release key provisioned and pinned (PR #24), release signing and pin enforcement (PR #23), optional Ops (PR #21). A new app needs `tools/copy_signing_secrets.py` once (AGENTS.md, "Release signing").

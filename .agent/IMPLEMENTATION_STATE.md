@@ -53,3 +53,9 @@ This is starter state for the template repository, not a report about an owner-d
 - Not verified at the time of this entry: CI signer and versionCode on this branch, install-over-install on the phone.
 - CI evidence at `bb40a9e`: build 72 ([run 50051351847](https://github.com/moamenessamseja-web/Flutter-App-Template/actions/runs/50051351847)) and build 73 ([run 50052042636](https://github.com/moamenessamseja-web/Flutter-App-Template/actions/runs/50052042636)) are both signed with `810e1576…81b5`; arm64 versionCode 2072 then 2073 (armv7 1072, 1073). Gateway PR #38 Smoke test and Drift check passed at `57db9b4`.
 - Still not verified: install build 73 over build 72 on the owner's phone.
+
+## 2026-12-17 — FAT APK and client/test channels (branch `agent/fat-apk-channels`)
+- Owner confirmed the permanent key works: build 75 installed over 74 without uninstalling, signer checked. PR #24 and gateway PR #38 are merged.
+- Owner decisions: one FAT APK, ARM ABIs only; file `<app>-build-<N>.apk`, no date; test and client channels instead of debug.
+- Gateway change (branch `agent/fat-apk-channels`, commit `07ef128d34df2d804f9720c5812a605072cf0087`): single APK, `lib/` checked from the file, versionCode = build number + 2000, `channel` input, file naming, annotation with versionCode/abis/minSdk. Caller pins that commit and chooses the channel from the ref.
+- Not verified at the time of this entry: CI results, installing the FAT build over build 75, installing the test copy next to the client app.

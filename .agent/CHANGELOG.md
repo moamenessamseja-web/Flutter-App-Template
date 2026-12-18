@@ -36,3 +36,4 @@ This file records actual changes on the template branch; it does not claim a pro
 ## 2026-12-17 — FAT APK and channels (branch `agent/fat-apk-channels`, not merged)
 - Caller pins gateway `f340ac4`; `channel` chosen from the ref (main = client, others = test) with a manual override.
 - AGENTS.md and README.ar.md describe the new file name and the two channels.
+- CI green: client build 79 (versionCode 2079) and test build 78 (`.dev`), 29 MB each, signed with the pinned certificate. Not merged; no phone test yet.

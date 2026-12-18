@@ -11,4 +11,4 @@ This file describes the reusable template only; generated applications must repl
 
 The CI evidence above is tied to the recorded code/handoff SHAs. Documentation-only state updates advance PR heads and require checking Actions at the exact latest `head_sha`. No device verification, merge, or release is claimed.
 | Private Release signing and pinned signer enforcement | CI-verified, awaiting owner device test | Secrets provisioned and certificate pinned on branch `agent/signing-provision`; CI builds 72 and 73 signed with the pinned certificate, arm64 versionCode 2072 then 2073. |
-| One FAT ARM APK `<app>-build-<N>.apk` + client/test channels | Implemented, not yet verified | Replaces the earlier two split ARM APKs. Branch `agent/fat-apk-channels`; CI and phone test pending. |
+| One FAT ARM APK `<app>-build-<N>.apk` + client/test channels | CI-verified, awaiting owner device test | Client build 79 and test build 78 on branch `agent/fat-apk-channels`: one 29 MB APK, ARM libraries only, versionCode 2079/2078, minSdk 24. |

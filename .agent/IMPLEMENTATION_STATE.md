@@ -53,3 +53,12 @@ This is starter state for the template repository, not a report about an owner-d
 - Not verified at the time of this entry: CI signer and versionCode on this branch, install-over-install on the phone.
 - CI evidence at `bb40a9e`: build 72 ([run 50051351847](https://github.com/moamenessamseja-web/Flutter-App-Template/actions/runs/50051351847)) and build 73 ([run 50052042636](https://github.com/moamenessamseja-web/Flutter-App-Template/actions/runs/50052042636)) are both signed with `810e1576…81b5`; arm64 versionCode 2072 then 2073 (armv7 1072, 1073). Gateway PR #38 Smoke test and Drift check passed at `57db9b4`.
 - Still not verified: install build 73 over build 72 on the owner's phone.
+
+## 2026-12-17 — FAT APK and client/test channels (branch `agent/fat-apk-channels`)
+- Owner confirmed the permanent key works: build 75 installed over 74 without uninstalling, signer checked. PR #24 and gateway PR #38 are merged.
+- Owner decisions: one FAT APK, ARM ABIs only; file `<app>-build-<N>.apk`, no date; test and client channels instead of debug.
+- Gateway change (branch `agent/fat-apk-channels`, commit `f340ac48715631d7551444c514d9ca8e3a30f791`): single APK, `lib/` checked from the file, versionCode = build number + 2000, `channel` input, file naming, annotation with versionCode/abis/minSdk. Caller pins that commit and chooses the channel from the ref.
+- Not verified at the time of this entry: CI results, installing the FAT build over build 75, installing the test copy next to the client app.
+- CI evidence: gateway Smoke test green (both channels, file names, ARM-only libraries) and Drift check green at `bfef107`. Template builds at `725aa4e`: client build 79 ([run](https://github.com/moamenessamseja-web/Flutter-App-Template/actions/runs/50214119712)) `app-template-build-79.apk`, `com.moamen.app_template`, versionCode 2079, 29 MB, `arm64-v8a,armeabi-v7a`, minSdk 24, signer `810e1576…81b5`; test build 78 ([run](https://github.com/moamenessamseja-web/Flutter-App-Template/actions/runs/50214070702)) `app-template-test-build-78.apk`, `com.moamen.app_template.dev`, versionCode 2078, same libraries and signer.
+- Flutter 3.47.9 default minSdk is 24 (Android 7.0): older phones cannot install the app regardless of the FAT APK.
+- Still not verified: installing client build 79 over installed build 75 (2075 -> 2079), and the test copy installing next to it.

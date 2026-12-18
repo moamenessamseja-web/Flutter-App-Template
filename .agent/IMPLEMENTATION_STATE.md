@@ -57,5 +57,5 @@ This is starter state for the template repository, not a report about an owner-d
 ## 2026-12-17 — FAT APK and client/test channels (branch `agent/fat-apk-channels`)
 - Owner confirmed the permanent key works: build 75 installed over 74 without uninstalling, signer checked. PR #24 and gateway PR #38 are merged.
 - Owner decisions: one FAT APK, ARM ABIs only; file `<app>-build-<N>.apk`, no date; test and client channels instead of debug.
-- Gateway change (branch `agent/fat-apk-channels`, commit `ee823b683c3c41e3e948375f8ba9f05c50d5c065`): single APK, `lib/` checked from the file, versionCode = build number + 2000, `channel` input, file naming, annotation with versionCode/abis/minSdk. Caller pins that commit and chooses the channel from the ref.
+- Gateway change (branch `agent/fat-apk-channels`, commit `f340ac48715631d7551444c514d9ca8e3a30f791`): single APK, `lib/` checked from the file, versionCode = build number + 2000, `channel` input, file naming, annotation with versionCode/abis/minSdk. Caller pins that commit and chooses the channel from the ref.
 - Not verified at the time of this entry: CI results, installing the FAT build over build 75, installing the test copy next to the client app.

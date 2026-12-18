@@ -34,5 +34,5 @@ This file records actual changes on the template branch; it does not claim a pro
 - CI green: builds 72 and 73 carry the pinned certificate with rising versionCode. No device test yet.
 
 ## 2026-12-17 — FAT APK and channels (branch `agent/fat-apk-channels`, not merged)
-- Caller pins gateway `ee823b6`; `channel` chosen from the ref (main = client, others = test) with a manual override.
+- Caller pins gateway `f340ac4`; `channel` chosen from the ref (main = client, others = test) with a manual override.
 - AGENTS.md and README.ar.md describe the new file name and the two channels.
